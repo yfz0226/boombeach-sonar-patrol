@@ -1,0 +1,2192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>声呐巡逻 · 辅助计算器 V1.4.2 测试版</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#56e8c2;--muted:#96adbf;--line:#233e53;--panel:#102335;--yellow:#ffda74;--orange:#ffa56b}
+body{margin:0;background:radial-gradient(ellipse at 30% 18%,#0c283b,transparent 64%),#081521;color:#e7f3ff;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer;border:1px solid var(--line);background:#152e43;border-radius:9px;transition:background .15s,border-color .15s,filter .15s}
+button{display:inline-flex;justify-content:center;align-items:center;gap:7px;padding:9px 14px;font-weight:500;white-space:nowrap}
+button:hover:not(:disabled),select:hover{filter:brightness(1.2);border-color:#50748c}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.icon{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:none}
+b[data-icon]{display:flex}
+.bare{background:transparent;border:none;color:#b8cbdb;padding:8px}
+.bare:hover{background:#1a354b}
+.accent{background:var(--mint);color:#082a30;border:0;font-weight:700;padding:10px 17px}
+h1,h2,h3,p{margin:0}
+h1{font-size:22px;letter-spacing:1px}
+h2{font-size:17px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+h2 .icon{color:var(--mint);width:20px;height:20px}
+.wrap{width:min(1100px,94%);margin:auto}
+header{background:#091926e6;border-bottom:1px solid #1d3649}
+.top,.brand,.row,.actions,.legend,.legend span,.model,.buttons{display:flex;align-items:center}
+.top,.row{justify-content:space-between}
+.top{height:78px}
+.brand,.actions{gap:13px}
+.brand svg{color:var(--mint)}
+.brand span{font-size:15px;color:var(--muted);border-left:1px solid #395063;padding-left:14px}
+small{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-right:9px}
+small i{width:7px;height:7px;background:var(--mint);box-shadow:0 0 10px #56e8c266;border-radius:50%}
+main.wrap{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;margin-top:26px;align-items:start}
+.panel,dialog{background:linear-gradient(125deg,#12293c,#0e2031 85%);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px #0002}
+.panel{padding:22px 24px}
+.row{gap:8px}
+.select{display:flex;position:relative;align-items:center}
+select,input[type=number]{padding:7px 12px;border:1px solid #304c62;background:#173348;border-radius:8px}
+.select select{appearance:none;font-size:17px;font-weight:650;padding:6px 38px 6px 13px}
+.select b{position:absolute;right:10px;pointer-events:none;color:#b7cfe0}
+.dim{font-size:14px;margin-left:6px;color:var(--muted);font-variant-numeric:tabular-nums}
+#grid{--gap:5px;display:grid;grid-template-columns:22px repeat(var(--n),minmax(0,1fr));gap:var(--gap);margin:15px 5px 0 0;align-items:center;container-type:inline-size}
+#grid>span{text-align:center;font:600 13px/23px "Segoe UI",sans-serif;color:var(--muted)}
+#grid .tile{position:relative;aspect-ratio:1;min-width:0;padding:0;width:100%;font:600 clamp(9px,calc(23cqw / var(--n)),17px)/1 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.25px;border:1px solid #bcf8ff14;border-radius:clamp(4px,1.2cqw,10px);color:#e8fcff;overflow:hidden}
+#grid .tile:hover{border-color:white;filter:brightness(1.18)}
+#grid .tile.recommended{background:#a0f9cc!important;color:#073633;font-weight:800;box-shadow:0 0 13px #60ffd72e;border:2px solid #e0ffcf}
+.recommended:before{content:"";position:absolute;width:9%;height:9%;border-radius:100%;background:#08795b;top:8%;right:8%}
+#grid .tile.state1{background:#0a1926;color:#8195a9}
+#grid .tile.state2{background:#623e2e;color:var(--orange);border-color:#d98048}
+#grid .tile.state2 svg{fill:currentColor}
+#grid .tile.state3{background:#403b35;color:var(--yellow);border-color:#9d804d}
+#grid .tile .icon{width:42%;height:42%}
+#grid .excluded,.slash{background:repeating-linear-gradient(-45deg,#102739,#102739 4px,#1e374b 4px,#1e374b 5px)}
+.legend{margin:15px 0 18px;justify-content:center;gap:27px;font-size:12px;color:var(--muted)}
+.legend span{gap:7px}
+.legend b{width:88px;height:9px;border-radius:3px;background:linear-gradient(90deg,#14334c,#0a8a95)}
+.swatch,.slash{display:block;width:13px;height:13px;border-radius:3px;border:1px solid #365065}
+.swatch{background:#a0f9cc;border-color:#c7ffdf}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.tools button{padding:12px 0;background:#132b40;color:#c5d5e4;border-color:#294359}
+.state1{--tone:#85c4ff}.state2{--tone:var(--orange)}.state3{--tone:var(--yellow)}.state0{--tone:#b6cde2}
+.tools .icon{color:var(--tone)}
+.tools button[aria-pressed=true]{background:color-mix(in srgb,var(--tone) 13%,#0c1f31);border-color:var(--tone);color:var(--tone)}
+#tip,.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:12px}
+.foot{padding-bottom:18px;opacity:.8}
+aside{display:grid;gap:20px}
+.rec{overflow:hidden;background:radial-gradient(ellipse 70% 43% at 84% 32%,#0b4854aa,transparent),linear-gradient(135deg,#122b3d,#0e2031 70%)}
+#modes{display:flex;background:#091c2a;border:1px solid var(--line);padding:3px;border-radius:9px}
+#modes button{font-size:12px;padding:5px 10px;color:var(--muted);border:none;background:none;border-radius:6px}
+#modes button[aria-pressed=true]{background:#164144;color:var(--mint)}
+.hero{position:relative;min-height:166px;display:flex;align-items:center}
+.hero img{position:absolute;width:73%;right:-24px;pointer-events:none;mask-image:linear-gradient(to right,transparent,#000 24%)}
+#best{z-index:1;position:relative}
+#best strong{font:700 62px/1.14 "Segoe UI",sans-serif;letter-spacing:-2px;color:#f2fffc}
+#best .msg{font-size:21px;letter-spacing:0}
+#best div{font-size:13px;color:#acc5d2;margin-top:3px}
+#best span{font-weight:700;color:var(--mint);font-size:22px;margin-right:4px}
+#rank{padding:15px 0 5px;position:relative;border-top:1px solid var(--line);color:#c0d3e1;min-height:105px}
+.rankhead{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:5px}
+.candidate{display:grid;grid-template-columns:29px 50px 1fr 65px;align-items:center;gap:7px;padding:9px 0;width:100%;border:none;background:transparent;text-align:left;font-size:15px}
+.candidate b{font:600 12px "Segoe UI",sans-serif;color:#8da4b7;background:#1b354a;padding:4px;border-radius:5px;text-align:center;width:26px}
+.candidate strong{color:#ebf7ff;font-weight:650}
+.candidate span{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.candidate i{height:6px;border-radius:8px;background:#223e52;overflow:hidden}
+.candidate u{display:block;background:#328f9c;border-radius:8px;height:100%}
+.candidate:nth-child(2) span,.candidate:nth-child(2) b{color:var(--mint)}
+.candidate:nth-child(2) b{background:#164543}
+.candidate:nth-child(2) u{background:var(--mint)}
+.model{color:var(--muted);font-size:12px;gap:7px;margin-top:7px;min-height:19px}
+.model svg{width:15px}
+em{font-style:normal;font-size:12px;font-weight:500;color:var(--mint);background:#134342;padding:2px 8px;border-radius:20px}
+#config{padding-right:0}
+#boats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0 20px}
+.boat{border:1px solid #254157;border-radius:10px;padding:13px 10px;display:flex;align-items:center;gap:6px;font-size:13px;color:#bdd2df;background:#112a3e;white-space:nowrap}
+.boat svg{width:43%;color:#63cbc6}
+.boat strong{margin-left:auto;font-size:16px;color:white;font-variant-numeric:tabular-nums}
+.boat.empty{opacity:.48}
+.next{border-top:1px solid var(--line);padding-top:15px;color:var(--muted);font-size:13px}
+#next{background:none;border:none;color:var(--mint);padding:5px 0}
+#next svg{width:14px}
+dialog{width:min(480px,94vw);max-height:90dvh;padding:22px;color:inherit}
+dialog::backdrop{background:#020d19bf;backdrop-filter:blur(4px)}
+dialog p{font-size:13px;color:#b5cbdb;line-height:1.85;margin:12px 0}
+dialog h3{font-size:15px;color:var(--mint);margin-top:20px}
+dialog label{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:10px 0}
+input{accent-color:var(--mint)}
+input[type=number]{width:90px}
+input[type=checkbox]{width:20px;height:20px}
+.buttons{justify-content:flex-end;gap:10px;margin-top:20px}
+#warning{color:var(--yellow)}
+a{color:var(--mint)}
+#notice{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#203d51;border:1px solid #48778a;padding:11px 22px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+#notice.show{opacity:1}
+@media(min-width:901px){
+main.wrap{align-items:stretch}
+aside{grid-template-rows:auto 1fr}
+.fleet{display:flex;flex-direction:column}
+#boats{flex:1}
+.boat svg{max-width:82px}
+}
+@media(min-width:901px) and (max-height:880px){
+.top{height:64px}main.wrap{margin-top:16px}.wrap{width:min(1000px,94%)}.panel{padding:17px 20px}.hero{min-height:143px}.hero img{right:-19px}aside{gap:15px}#boats{margin:10px 0 14px}.boat{padding:10px 8px}#grid{margin-top:8px}.legend{margin:10px 0 13px}.tools button{padding:10px 0}
+}
+@media(max-width:1050px){.panel{padding:16px}main.wrap{gap:14px;grid-template-columns:1.4fr 1fr}.boat{padding:10px 6px}#modes button{padding:5px 7px}.hero img{right:-16px}}
+@media(min-width:901px) and (max-height:825px){
+.top{height:56px}main.wrap{margin-top:12px}.wrap{max-width:960px}
+#grid{max-width:clamp(446px,calc(100vh - 264px),550px);margin:6px auto 0;--gap:4px}
+.panel{padding:13px 18px}.legend{margin:9px 0 11px}
+.hero{min-height:135px}.candidate{padding:7px 0}.next{padding-top:9px}
+#tip{margin-top:8px}.foot{margin-top:6px}.boat svg{max-width:70px}
+}
+@media(max-width:900px){
+.wrap{width:min(630px,95%)}.top{height:64px}.brand{gap:8px}.brand svg{width:34px}.brand span,small{display:none}h1{font-size:19px}main.wrap{display:flex;flex-direction:column;margin-top:12px;align-items:stretch}aside{display:contents}.rec{order:-1;display:grid;grid-template-columns:41% 59%;padding:12px 16px}.rec>.row,.model{grid-column:1/-1}.hero{min-height:100px}.hero img{display:none}#best strong{font-size:40px}#best span{font-size:17px}#best .msg{font-size:16px}.candidate{grid-template-columns:24px 32px 1fr 52px;font-size:13px;gap:4px;padding:4px 0}.rankhead{display:none}#rank{padding:8px 0;border:0;min-height:80px}.model{margin-top:0;font-size:11px}.actions{gap:7px}.actions button{font-size:13px}.actions .accent{padding:8px 10px}.boat{padding:8px 12px}.boat svg{max-width:105px}}
+@media(max-width:540px){
+.panel{border-radius:13px;padding:12px}.brand svg{width:30px}.brand h1{font-size:17px}.top{height:56px}.head .row{gap:3px}.head button{padding:6px 4px;font-size:12px;gap:4px}.select select{font-size:14px;padding:6px 26px 6px 9px}.select b{right:6px}.dim{font-size:12px}.legend{gap:16px;margin:12px 0}.legend b{width:50px}.tools{gap:5px}.tools button{font-size:12px;padding:10px 0;gap:4px}.tools .icon{width:15px}#grid{--gap:3px;grid-template-columns:14px repeat(var(--n),minmax(0,1fr));margin:7px 0 0}#grid>span{font-size:11px}#grid .tile{letter-spacing:-.55px}#tip{font-size:11px;margin-top:9px}h2{font-size:15px;gap:5px}#modes button{font-size:11px}#best div{font-size:11px}.boat{padding:10px 5px;font-size:12px}.boat strong{font-size:14px}dialog{padding:15px}.rec{grid-template-columns:38% 62%}#rank{font-size:12px}
+}
+
+#modes button{padding:5px 8px}
+#explain{color:#a8bdcc;font-size:12px;line-height:1.75;margin:8px 0 0;min-height:40px}
+#explain:empty{display:none}
+#stage{display:inline-block;border:1px solid #347878;background:#114043;border-radius:6px;padding:2px 7px;color:var(--mint);font-size:12px;margin-top:8px}
+#stage:empty{display:none}
+.model{margin-top:4px}
+.rec{padding-bottom:16px}
+#boats{margin:10px 0 14px}
+.boat{padding:10px 7px}
+.next{padding-top:9px}
+@media(min-width:901px) and (max-height:880px){
+.rec{padding:14px 17px 12px}
+.hero{min-height:135px}
+#rank{padding:9px 0 0}
+.candidate{padding:6px 0}
+#explain{margin-top:5px;line-height:1.5;min-height:36px}
+#boats{margin:6px 0 9px}
+.boat{padding:7px}
+}
+@media(max-width:1040px){
+#modes button{font-size:11px;padding:5px}
+.rec h2{font-size:15px}
+}
+@media(max-width:900px){
+#explain{grid-column:1/-1}
+#explain{min-height:0;line-height:1.5}
+#stage{margin-top:5px}
+}
+@media(max-width:420px){
+.rec h2 svg{display:none}
+.rec h2{font-size:14px}
+.rec>.row{gap:3px}
+#modes button{padding:5px 4px;font-size:11px}
+#stage{font-size:10px}
+#explain{font-size:11px}
+}
+@media(max-width:350px){
+#modes button{padding:5px 3px;font-size:10px}
+.rec h2{font-size:12px}
+}
+
+.rec>.row:first-child{flex-wrap:wrap;gap:8px}
+.rec>.row:first-child>h2{font-size:16px}
+#modes{width:100%}
+#modes button{flex:1;font-size:13px;padding:6px 2px}
+#stage{margin-top:5px}
+@media(min-width:901px) and (max-height:880px){
+  .rec>.row:first-child>h2{font-size:14px}
+  .rec>.row:first-child{gap:6px}
+  .hero{min-height:132px}
+  #modes button{padding:4px 0}
+}
+@media(max-width:900px){
+  .rec>.row:first-child>h2{display:none}
+  #modes button{font-size:12px}
+  .rec{padding-bottom:10px}
+}
+@media(max-width:370px){#modes button{font-size:11px}}
+#modes button{font-size:clamp(11px,1.27vw,13px);padding-inline:1px}
+#modes [data-mode="4"]{color:var(--muted)}
+#modes [data-mode="4"][aria-pressed=true]{color:#ffe3a3;background:#4a3924;box-shadow:inset 0 0 0 1px #705733}
+.rec.income{display:block;background:linear-gradient(148deg,#143044 0%,#0e2132 80%)}
+.income .hero,.income #rank,.income #model,.income #explain{display:none}
+#cash{margin-top:13px;color:#abc2d3;font-size:12px;font-variant-numeric:tabular-nums}
+.wallet{display:grid;grid-template-columns:1.15fr 1fr .85fr;gap:9px}
+.wallet input[type=number]{width:100%;background:#0a1d2b;color:#edf7ff;font-weight:600;padding:6px 9px;font-size:16px;line-height:1.3;margin-top:4px}
+.wallet input:invalid{border-color:#ff9265}
+.wallet input::placeholder{font-size:13px;color:#89a6bb;font-weight:400}
+.trackers{margin:9px 0 12px;flex-wrap:wrap;gap:4px}
+.trackers label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.trackers input{width:15px;height:15px;margin:0}
+#bonus{color:#e3c588}
+#cashResult{border:1px solid #274558;border-radius:12px;background:#0a1c2c;padding:13px 14px}
+#cashResult h3{font-size:18px;color:#e8f7ff}
+#cashResult p{line-height:1.65;margin-top:5px}
+#cashResult .gain{color:var(--mint)}
+#cashResult .hold{color:var(--yellow)}
+#cashResult .verdict{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#cashResult .verdict h3{font-size:21px;color:inherit;line-height:1.3}
+#cashResult .verdict b{font-size:15px}
+#cashResult .limit{color:#ebf6ff}
+#cashResult .pair{display:grid;grid-template-columns:1fr 1fr;margin:10px 0 8px;border-block:1px solid #254259;padding:9px 0;gap:8px}
+#cashResult .pair>div+div{border-left:1px solid #254259;padding-left:13px}
+#cashResult strong{display:block;color:#f2f9ff;font-size:18px;font-weight:600}
+#cashResult button{color:var(--mint);border:none;padding:0;background:none}
+#coinNotes{margin-top:10px;line-height:1.65}
+#coinNotes p{margin-top:8px}
+#coinNotes summary{cursor:pointer;color:#b3cbdc}
+@media(max-width:900px){
+ #modes button{font-size:12px}
+ #cash{margin-top:9px}
+ #cashResult{padding:10px 12px}
+ .trackers{margin:7px 0}
+ #cashResult .pair{margin:7px 0;padding:6px 0}
+ #coinNotes{margin-top:7px}
+}
+@media(max-width:400px){
+ #modes button{font-size:11px}
+ .wallet{gap:6px}
+ .wallet input[type=number]{padding:6px}
+ #cashResult .verdict h3{font-size:18px}
+ #cashResult .verdict b{font-size:13px}
+ #cashResult .pair>div+div{padding-left:9px}
+}
+
+.wallet{grid-template-columns:1fr 1fr}
+#ledger{margin:0 0 11px;padding:9px 11px;background:#0a1e2e;border:1px solid #2a485b;border-radius:10px}
+#ledger summary{list-style:none;cursor:pointer}
+#ledger summary::-webkit-details-marker{display:none}
+.meterLine{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#meterText{color:#f3f8fc;font-size:14px}
+#bonus{color:#ffda80}
+.editHint{margin-left:auto;color:var(--mint)}
+#meterBar{display:block;width:100%;height:6px;margin-top:6px;border:none;border-radius:4px;overflow:hidden;background:#234256;accent-color:#ffcf71}
+#meterBar::-webkit-progress-bar{background:#234256}
+#meterBar::-webkit-progress-value{background:#ffcf71}
+#ledger p{margin:9px 0;line-height:1.6}
+.adjust input[type=number]{width:70px;padding:5px 7px}
+.adjust button{color:var(--mint);padding:6px 10px}
+.forecast{display:flex;align-items:center;gap:4px;color:#d3eee9}
+.forecast input{width:15px;height:15px}
+#prizes{margin:8px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:3px}
+#prizes li{padding:4px 3px;background:#102a3e;border-radius:4px;text-align:center}
+#prizes .earned{color:#8acca9}
+#prizes .nearest{background:#4c3c23;color:#ffe3a1}
+@media(max-width:370px){#prizes,.meterLine{font-size:11px}#ledger{padding:8px}.adjust{gap:3px}}
+
+.wallet{grid-template-columns:1fr 1fr .88fr}
+.wallet label:nth-child(2){color:#ffb39b}
+.wallet label:nth-child(2) input{border-color:#77504b}
+#cashResult .coral{color:#ffb59c}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:10px}
+.option{padding:7px 1px;text-align:center;background:#10283b;border:1px solid #244558;border-radius:8px}
+.option.on{background:#123d3d;border-color:#3cae98;color:#86f9d6}
+.option.on.special{background:#432e2d;border-color:#dd8b78;color:#ffc5ab}
+.option.on.stop{background:#3e3422;border-color:#d9ae5b;color:#ffda74}
+#cashResult .choices strong{font-size:clamp(13px,1.35vw,17px);overflow-wrap:anywhere}
+.mixActions{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:10px}
+#cashResult #beginRed{background:#482e2b;border:1px solid #a46553;border-radius:8px;color:#ffbca3;padding:7px 12px;font-weight:600}
+#grid.redAim .recommended,.redAimLegend .swatch{background:#ffb198!important;border-color:#ffe0ce!important;color:#411b19!important}
+#volley{display:none}
+.recording #volley{display:block;margin:9px 0;padding:10px;border-radius:10px;background:#282531;border:1px solid #895648}
+.recording #ledger,.recording #cashResult,.recording #coinNotes,.recording .trackers,.recording .legend{display:none}
+.recording #grid{margin-bottom:12px}
+.recording #grid .markedNow{outline:2px solid #ffb99d;outline-offset:-2px}
+#volley .row{flex-wrap:wrap}
+#volley b,#volley strong{color:#ffbea2}
+#volley p{color:#d8cbd2;font-size:12px;margin:6px 0 8px}
+#volley button{font-size:13px;padding:6px 10px}
+#commitRed{background:#ffbea2;color:#301d17;font-weight:700}
+@media(max-width:900px){.recording .rec{display:none}#cashResult .choices strong{font-size:16px}}
+@media(max-width:390px){
+ #cashResult .choices strong{font-size:14px}.option{font-size:11px}.choices{gap:3px}
+ #cashResult #beginRed{padding:6px 8px}
+ #volley button{font-size:12px}
+}
+
+#modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#modes button{font-size:14px;min-height:34px}
+#modes button{gap:7px;min-height:38px}
+#modes button span{padding:1px 5px;line-height:1.55;font-size:11px;border-radius:5px;background:#213749;color:#b0c5d4}
+#modes [data-mode="3"] span{background:#1b534c;color:#8bfbe0}
+#modes [data-mode="3"][aria-pressed=true]{box-shadow:inset 0 0 0 1px #358776;font-weight:650}
+#modes [data-mode="4"][aria-pressed=true] span{background:#644d2a;color:#ffe3aa}
+@media(max-width:380px){#modes button{font-size:13px;gap:4px}#modes button span{font-size:10px;padding:1px 4px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="brand"><svg viewBox="0 0 44 44" width="42" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="22" cy="22" r="19"/><circle cx="22" cy="22" r="12" opacity=".62"/><path d="M22 22L36 8M22 3v4m0 30v4M3 22h4m30 0h4"/><path fill="currentColor" opacity=".35" d="M22 22V4Q31 4 35 9Z"/></g><circle cx="22" cy="22" r="3.6" fill="currentColor"/><circle cx="13" cy="15" r="2" fill="currentColor"/></svg><h1>声呐巡逻</h1><span>辅助计算器　V1.4.2 测试版</span></div>
+  <div class="actions"><small id="offline"><i></i>本地运行</small><button id="help" class="accent" data-icon="help">使用说明</button></div>
+</div></header>
+<main class="wrap">
+<section class="panel board">
+  <div class="row head">
+    <div class="row"><div class="select"><select id="zone" aria-label="选择海域"></select><b data-icon="down"></b></div><span class="dim" id="dim"></span></div>
+    <div class="row"><button id="undo" class="bare" data-icon="undo" title="撤销 (Ctrl+Z)">撤销</button><button id="reset" class="bare" data-icon="reset">重置</button></div>
+  </div>
+  <div id="volley"><div class="row"><b>录入一次特殊弹</b><strong id="volleyCount"></strong></div>
+    <p id="volleyNote" role="status"></p><div class="row"><button id="cancelRed">取消</button><button id="commitRed">完成</button></div></div>
+  <div id="grid" aria-label="海域概率图"></div>
+  <div class="legend"><div class="row"><span>低</span><b></b>高</div><span><i class="swatch"></i>推荐位置</span><span><i class="slash"></i>已排除</span></div>
+  <div class="tools" id="tools" aria-label="标记方式"></div>
+  <div id="tip"></div>
+</section>
+<aside>
+  <section class="panel rec">
+    <div class="row"><h2 data-icon="aim">下一步推荐</h2><div id="modes" aria-label="推荐策略"><button data-mode="3">深度推演<span>主推</span></button><button data-mode="4">留弹换币<span>开发中</span></button></div></div>
+    <section id="cash" aria-label="留弹换币" hidden>
+  <div class="wallet">
+    <label>剩余普通炸弹<input id="stock" type="number" min="0" max="9999" step="1" inputmode="numeric" placeholder="填枚数"></label>
+
+    <label>特殊炸弹<input id="specialStock" type="number" inputmode="numeric" min="0" max="9999" step="1" required value="0"></label>
+    <label>普通弹兑币<input id="rate" type="number" min="0" max="999" step="1" inputmode="numeric" value="5"></label>
+  </div>
+<div class="row trackers"><label><input id="follow" type="checkbox">新标记自动扣弹</label><span>特殊弹每枚兑 30 币</span></div>
+  <details id="ledger">
+    <summary><span class="meterLine"><b id="meterText"></b><span id="bonus"></span><span class="editHint">校准 ▾</span></span>
+    <progress id="meterBar" max="80" value="0" aria-label="活动累计击沉进度"></progress></summary>
+    <p>对照游戏活动奖励页的分子。进度按预设舰队推算，第 11+ 海域直接进入时按第 11 海域计算。若有偏差，请先录好棋盘再校准。</p>
+    <div class="row adjust"><label for="sunkAll">累计击沉</label><input id="sunkAll" type="number" inputmode="numeric" required min="0" max="80" step="1"><button type="button" id="calibrate">应用进度</button></div>
+    <p>校准只调整进度，不补发奖励。库存请填已领取赠弹后的实数。</p>
+    <label class="forecast"><input type="checkbox" id="across" checked>估算后续海域收益</label>
+    <ol id="prizes"></ol>
+  </details>
+
+  <div id="cashResult" role="status" aria-live="polite"></div>
+  <details id="coinNotes"><summary>每命中一格 +10　清区 +50　·　计算说明</summary>
+    <p>先录棋盘，再填两种库存。普通弹默认每枚换 5 币，特殊弹每枚换 30 币。普通弹用完请填 0。特殊弹填 0 时沿用 V1.3.2 的普通弹算法。</p>
+    <p>三项都按现在起的预计总收益比较，包含余弹兑换和后续决策。特殊弹假设指定一格、随机再选最多五个未翻开的格子，若全空就替换一个随机落点以保底命中。实际散落机制未公开。接近持平时建议复算。</p>
+    <p>普通弹直接点棋盘。使用特殊弹后请先按「录入一次特殊弹」，再标记最多六格并确认。自动扣弹时只扣一枚特殊弹，赠弹按立即领取加入。手动记账时请自行修正库存。撤销可整次恢复。关闭页面前请完成本次录入。</p>
+    <p>只有整艇击沉才推进活动进度。点进度条可核对全部 15 档和校准进度。达成的奖励不再计入未来收益。</p>
+    <p>本模式开启自动扣弹且填有库存时，新增探测扣一枚，达标赠弹按立即领取加入库存。关闭自动扣弹后只更新进度。补录、清除或重置后请核对库存。撤销恢复上一步棋盘、进度和库存。</p>
+    <p>点击下一海域会延续进度，直接选海域按前面各区预设总数推算。直接选第 11+ 海域或修改舰队后请核对进度。</p>
+    <p>从现在起计算命中、清区、里程碑和余弹兑换。默认用剩余两种炸弹继续估算后续海域，最多到达成 80 艘的海域结束。后续按预设舰队模拟，11+ 重复第 11 海域。关闭跨区估算只计算当前海域内可达的奖励。不计未来外部补给。</p>
+    <p>假设符合标记的完整布局等可能。小残局穷举，复杂局面只比较部分策略，可能低估继续收益。采样结果有波动，接近持平时可增加样本复算。每次标记后重新判断。</p>
+  </details>
+</section>
+
+<div class="hero"><img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMzAwIDE4MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGRlZnM+CiA8bGluZWFyR3JhZGllbnQgaWQ9Imh1bGwiIHgyPSIuMTQiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjYWFmZWYyIi8+PHN0b3Agb2Zmc2V0PSIuMTQiIHN0b3AtY29sb3I9IiM1NmNmYzgiLz48c3RvcCBvZmZzZXQ9Ii40NCIgc3RvcC1jb2xvcj0iIzE4OGQ5YSIvPjxzdG9wIG9mZnNldD0iLjU0IiBzdG9wLWNvbG9yPSIjMDk1MzZjIi8+PHN0b3Agb2Zmc2V0PSIuOCIgc3RvcC1jb2xvcj0iIzBiM2M1MiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzE1NjQ3OSIvPjwvbGluZWFyR3JhZGllbnQ+CiA8bGluZWFyR3JhZGllbnQgaWQ9ImJlYW0iPjxzdG9wIHN0b3AtY29sb3I9IiMzM2VjYzYiIHN0b3Atb3BhY2l0eT0iMCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzMzZWNjNiIgc3RvcC1vcGFjaXR5PSIuMjMiLz48L2xpbmVhckdyYWRpZW50PgogPHBhdHRlcm4gaWQ9ImRvdHMiIHdpZHRoPSIxMyIgaGVpZ2h0PSIxMyIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjEiIGZpbGw9IiM2M2Y3ZWMiIG9wYWNpdHk9Ii4yIi8+PC9wYXR0ZXJuPgo8L2RlZnM+CjxwYXRoIGZpbGw9InVybCgjZG90cykiIGQ9Ik02MCAwSDMwMFYxODBINjB6Ii8+CjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzQ2ZWRlMiIgb3BhY2l0eT0iLjI0Ij4KPGNpcmNsZSBjeD0iMTc1IiBjeT0iOTQiIHI9IjQwIi8+PGNpcmNsZSBjeD0iMTc1IiBjeT0iOTQiIHI9IjY1Ii8+PGNpcmNsZSBjeD0iMTc1IiBjeT0iOTQiIHI9Ijg2Ii8+PGNpcmNsZSBjeD0iMTc1IiBjeT0iOTQiIHI9IjEwNSIgc3Ryb2tlLWRhc2hhcnJheT0iMiA2Ii8+CjxwYXRoIGQ9Ik0xNzUgMHYxODBNNTIgOTRIMzAwTTE3NSA5NEwyNTkgMzEiLz4KPC9nPgo8cGF0aCBmaWxsPSJ1cmwoI2JlYW0pIiBkPSJNMTc1IDk0bDg0LTYzcTIwIDI2IDIxIDU0WiIvPgo8ZyBmaWxsPSIjNzBmZmUwIj48Y2lyY2xlIGN4PSIyMzQiIGN5PSI2NyIgcj0iMi41Ii8+PGNpcmNsZSBjeD0iMjQ1IiBjeT0iNDQiIHI9IjMiLz48Y2lyY2xlIGN4PSIxMTgiIGN5PSIzOSIgcj0iMiIvPjxjaXJjbGUgY3g9IjI1MCIgY3k9IjEyOCIgcj0iMS44Ii8+PC9nPgo8ZyB0cmFuc2Zvcm09InJvdGF0ZSgxMCAxNzUgOTQpIiBzdHJva2U9IiM2OWRlZDMiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPHBhdGggZmlsbD0iIzEyNTE2NCIgZD0iTTIyMSA4NmwyMi0yNGgxMWwtMyAyOHYxMGwzIDIyaC0xMGwtMTktMjAiLz4KPHBhdGggZmlsbD0iIzExNjA3OCIgZD0iTTE0OCA3Nmw2LTE3cTItNCA4LTRoMTlsNSAyMU0xNjUgNTVWNDJoLTEwdi01aDE0djE4TTE3NiA1NVYzMSIvPgo8cGF0aCBmaWxsPSIjNzhlY2RkIiBkPSJNMTQzIDY1aDQ3djNoLTQ3eiIvPgo8ZWxsaXBzZSBjeD0iMjY2IiBjeT0iOTQiIHJ4PSIzIiByeT0iMTMiIGZpbGw9IiMxOTc1ODUiLz4KPHBhdGggZmlsbD0idXJsKCNodWxsKSIgZD0iTTI2MCA5MXEtMjYtNS00My0xMnEtMTgtNy02Ni03aC0yNWMtNDYgMC01MSA0NS0yIDQ1aDI0cTQ3IDAgNzAtOXEyNS0xMCA0Mi0xMVoiLz4KPHBhdGggZD0iTTkzIDk0aDExOGwzNiAyTTEyNCA3M3EtMTIgMjMtMSA0M00yMDEgNzVxMTAgMTYgMiAzNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDQ0NDViIiBvcGFjaXR5PSIuNjUiLz4KPHBhdGggZmlsbD0iIzkxZjRkZiIgZD0iTTExNSA5NmwtMzIgNmgyMmwyMC02WiIvPgo8ZyBmaWxsPSIjZmZkZjg4IiBzdHJva2U9IiMwYTRhNjAiIHN0cm9rZS13aWR0aD0iMiI+PGNpcmNsZSBjeD0iMTM3IiBjeT0iODciIHI9IjMuNSIvPjxjaXJjbGUgY3g9IjE1MCIgY3k9Ijg3IiByPSIzLjUiLz48Y2lyY2xlIGN4PSIxNjMiIGN5PSI4NyIgcj0iMy41Ii8+PC9nPgo8cGF0aCBkPSJNMTg2IDg0aDhtLTggNGg4bS04IDRoOCIgc3Ryb2tlPSIjMDk1NzZiIi8+CjwvZz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODNmOWViIiBvcGFjaXR5PSIuNSI+PGNpcmNsZSBjeD0iMjc2IiBjeT0iOTciIHI9IjMiLz48Y2lyY2xlIGN4PSIyODIiIGN5PSI4MyIgcj0iNCIvPjxjaXJjbGUgY3g9IjI3MiIgY3k9Ijc2IiByPSIyIi8+PHBhdGggZD0iTTYzIDYyaDE4TTUyIDY3aDE1TTIxNSAxNDloMzVNMjI4IDE1NGgxMiIvPjwvZz4KPC9zdmc+Cg==" alt=""><div style="z-index:1"><div id="best" aria-live="polite"></div><span id="stage"></span></div></div>
+    <div id="rank"></div>
+    <div class="model" id="model"></div>
+  <div id="explain"></div>
+  </section>
+  <section class="panel fleet">
+    <div class="row"><h2 data-icon="layers">剩余潜艇 <em id="remaining"></em></h2><button id="config" class="bare" data-icon="settings">配置</button></div>
+    <div id="boats"></div>
+    <div class="row next"><span id="progress"></span><button id="next">下一海域 <b data-icon="next"></b></button></div>
+  </section>
+</aside>
+</main>
+<div class="wrap foot" id="foot"></div>
+<dialog id="settings">
+  <form id="cfg">
+    <div class="row"><h2>海域配置</h2><button type="button" class="bare close" data-icon="close" aria-label="关闭"></button></div>
+    <p>填写本海域开局时的潜艇总数，包括已击沉的潜艇。</p>
+    <label>棋盘边长<select id="side"></select></label>
+    <div id="counts"></div>
+    <label>不同潜艇不能斜角相邻<input id="diag" type="checkbox"></label>
+    <p id="warning"></p>
+    <div class="buttons"><button type="button" id="defaults">恢复预设值</button><button class="accent">应用配置</button></div>
+  </form>
+</dialog>
+<dialog id="guide">
+  <div class="row"><h2>使用说明 · V1.4.2 测试版</h2><button class="bare close" data-icon="close" aria-label="关闭"></button></div>
+  <p>默认推荐「深度推演」，目标是减少通关所需的普通炸弹。「留弹换币」仍在开发中，可手动切换体验。新版会记住上次手动选择的策略。</p>
+  <h3>01　选择海域</h3><p>从棋盘左上角选择海域。对照游戏核对潜艇总数，点击「配置」可改尺寸、数量和斜角规则。字母表示行，数字表示列。切换海域或重置后可撤销。</p>
+  <h3>02　记录游戏结果</h3><p>先选择标记工具，再点棋盘。最后一格命中时，改用「击沉」点该格，系统会连同相邻命中格一起标记。也可逐格补齐。周围斜纹格自动排除。用「清除」或 Ctrl+Z 纠正错误。</p>
+  <h3>03　深度推演 · 主推</h3>
+<p>深度推演以减少通关消耗为目标，不计炸弹库存和兑换收益。布局较多时先选命中概率最高的格子。能够列出全部布局时，再根据数量决定是否比较多条后续路径。最多保留 2,048 种布局，边长不超过 6 时为 12,000 种。</p>
+<p>所有布局都需要同样多的命中，因此用剩余点空次数比较路径。先点必中的格子。再按未命中、命中和已击沉等反馈分组，逐步比较各分支的平均消耗。3×3 和 4×4 默认海域可以完整求解。更大的棋盘会限制展开深度和候选数量，显示的是估计值。每次标记后重算。</p>
+<p>前三名始终是当前一步的备选，只点一个再更新棋盘。热力图显示命中概率，推荐排序还会考虑后续消耗，因此最高概率格未必排第一。推演结果受模型和采样误差影响，不能保证节省炸弹。</p>
+  <h3>04　留弹换币 · 开发中</h3><p>先录棋盘，再填写两种炸弹的库存。特殊弹用专用按钮整次录入，普通弹直接标记。自动扣弹只在留弹换币模式生效。编号海域自动推算击沉进度，点进度条可查看奖励和校准。建议继续时点亮当前推荐格，建议停手时取消高亮。每次反馈后重新计算，分界只适用于当前棋盘。预计收益只算从现在开始能获得的币，可计入跨海域里程碑，持平时保留炸弹。详见面板下方计算说明。</p>
+  <h3>概率怎么计算</h3><p>假设合法布局等可能。小规模局面精确枚举，复杂局面使用加权随机采样。采样格显示约数，＜1% 和 ＞99% 不代表绝对不可能或必然。游戏实际布局分布未知。已知空格、自动排除格和已探索格不会被推荐。</p>
+  <p>按 1 标记未命中，2 标记命中，3 标记击沉，4 清除标记。关卡预设参考 <a href="https://boombeach.fandom.com/wiki/Sonar_Ops" target="_blank" rel="noreferrer">社区资料</a>，基本规则参考 <a href="https://supercell.com/en/games/boombeach/blog/blog/new-event-sonar-ops/" target="_blank" rel="noreferrer">官方说明</a>。</p>
+</dialog>
+<div id="notice" role="status"></div>
+<script>// 0 unknown, 1 water, 2 hit on an unsunk boat, 3 sunk.
+function createSonar() {
+  const zones = [
+    [3,0,1,0,0],[4,2,0,0,0],[5,2,1,0,0],[6,1,1,1,0],[7,1,2,1,0],
+    [8,2,2,0,1],[9,2,2,1,1],[10,2,2,2,1],[10,1,2,2,1],[10,2,1,2,1],[10,2,1,1,1]
+  ];
+  function preset(zone) {
+    const [n,...fleet] = zones[zone-1];
+    return {zone,n,fleet,diag:true,cells:Array(n*n).fill(0)};
+  }
+  const coord = (i,n) => String.fromCharCode(65+Math.floor(i/n))+(i%n+1);
+  function around(i,n,diag) {
+    const out=[];
+    for(let y=-1;y<=1;y++) for(let x=-1;x<=1;x++){
+      const c=i%n+x, r=Math.floor(i/n)+y;
+      if((x||y) && (diag||!x||!y) && c>=0&&c<n&&r>=0&&r<n) out.push(r*n+c);
+    }
+    return out;
+  }
+  function group(cells,n,i,states=[3]){
+    const seen=new Set([i]);
+    for(const j of seen) for(const k of around(j,n,false)) if(states.includes(cells[k])) seen.add(k);
+    return [...seen].sort((a,b)=>a-b);
+  }
+  function inspect({n,cells,fleet,diag}){
+    const left=fleet.slice(), seen=new Set(), blocked=new Set();
+    let error='';
+    for(let i=0;i<n*n;i++){
+      if(cells[i]!==3||seen.has(i)) continue;
+      const boat=group(cells,n,i);
+      if(boat.length<2||boat.length>5||!boat.every(k=>k%n===i%n)&&!boat.every(k=>Math.floor(k/n)===Math.floor(i/n)))
+        error='请将 '+coord(i,n)+' 所在的已击沉潜艇标完整，长度为 2 至 5 格且呈直线。';
+      else if(--left[boat.length-2]<0) error='已击沉的 '+boat.length+' 格艇超过配置数量，请核对舰队。';
+      for(const k of boat){
+        seen.add(k);
+        for(const j of around(k,n,diag)) if(!boat.includes(j)){
+          if(cells[j]>=2) error=coord(j,n)+' 与已击沉潜艇间距不足，请核对标记。';
+          if(!cells[j]) blocked.add(j);
+        }
+      }
+    }
+    return {left,blocked,error};
+  }
+  function rng(seed) {
+    return () => {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function solve(board,options={}){
+    const {n,cells,diag}=board, size=n*n;
+    const {left,blocked,error}=inspect(board);
+    if(error) return {error};
+    const hits=[], count=left.reduce((a,b)=>a+b,0);
+    const conflict={error:'没有符合条件的布局。请核对命中、击沉标记和潜艇数量。'};
+    const setBit=(m,i)=>m[i>>5]|=1<<(i&31);
+    for(let i=0;i<size;i++) if(cells[i]===2) hits.push(i);
+    if(!count) return hits.length?conflict:{done:true};
+    const needed=left.reduce((s,v,i)=>s+v*(i+2),0);
+    if(needed>cells.filter(c=>!c||c===2).length-blocked.size || needed-hits.length<count) return conflict;
+    const byLen=[[],[],[],[]], byHit=cells.map(()=>[]);
+    for(let l=3;l>=0;l--) if(left[l]){
+      for(let i=0;i<size;i++) for(const d of [1,n]){
+        if(d===1?i%n+l+1>=n:i+(l+1)*n>=size) continue;
+        const boat=Array.from({length:l+2},(_,j)=>i+j*d);
+        if(boat.some(k=>blocked.has(k)||cells[k]===1||cells[k]===3)) continue;
+        const fresh=boat.filter(k=>!cells[k]);
+        if(!fresh.length) continue; // a completed boat must be marked sunk
+        const halo=new Set();
+        for(const k of boat) for(const j of around(k,n,diag)) if(!boat.includes(j)) halo.add(j);
+        if([...halo].some(k=>cells[k]===2)) continue;
+        const mask=new Int32Array(4), ban=new Int32Array(4);
+        for(const k of boat){setBit(mask,k);setBit(ban,k)}
+        let clears=0;
+        for(const k of halo){setBit(ban,k);if(!cells[k]&&!blocked.has(k)) clears++}
+        const p={mask,ban,l,fresh,clears};
+        if(fresh.length===boat.length) byLen[l].push(p);
+        else for(const k of boat) if(cells[k]===2) byHit[k].push(p);
+      }
+    }
+    hits.sort((a,b)=>byHit[a].length-byHit[b].length);
+    if(hits.some(k=>!byHit[k].length)) return conflict;
+    let seed=1;
+    for(const v of [...cells,...left,+diag]) seed=Math.imul(seed^v,16777619);
+    const random=rng(options.seed??seed), picks=[], bucket=[];
+    let total=0, weights=0, squares=0, steps=0, aborted=false;
+    const occ=new Float64Array(size), sink=new Float64Array(size), extra=new Float64Array(size);
+    function record(w){
+      total++;weights+=w;squares+=w*w;
+      for(let q=0;q<count;q++){
+        const {fresh,clears}=picks[q];
+        for(let j=0;j<fresh.length;j++) occ[fresh[j]]+=w;
+        if(fresh.length===1){sink[fresh[0]]+=w;extra[fresh[0]]+=w*clears}
+      }
+    }
+    const limit=options.limit??1600000;
+    // Resolve the first uncovered hit before free boats. No placement may skirt a hit.
+    // Exact search orders equal-length free boats to count each layout once.
+    function walk(depth,a,b,c,d,h,start,w,sample){
+      if(depth===count){if(h===hits.length) record(w);return}
+      let l=3, arr;
+      if(h<hits.length) arr=byHit[hits[h]];
+      else {
+        while(!left[l]) l--;
+        arr=byLen[l];
+      }
+      if(!sample && (steps+=arr.length-start+1)>limit){aborted=true;return}
+      let choices=0;
+      for(let j=start;j<arr.length;j++){
+        const p=arr[j],m=p.mask;
+        if(!left[p.l] || ((a&m[0])|(b&m[1])|(c&m[2])|(d&m[3]))) continue;
+        if(sample){bucket[choices++]=p;continue}
+        advance(p,j,w);
+        if(aborted) return;
+      }
+      // Importance weight is the inverse proposal probability. Permutations of
+      // identical free boats depend on how many were already assigned to hits.
+      if(sample&&choices) advance(bucket[Math.floor(random()*choices)],0,w*choices);
+      function advance(p,j,weight){
+        picks[depth]=p;
+        const m=p.ban, t=p.l;
+        if(sample&&h===hits.length) weight/=left[t];
+        left[t]--;
+        const na=a|m[0],nb=b|m[1],nc=c|m[2],nd=d|m[3];
+        let next=h;
+        while(next<hits.length) {
+          const k=hits[next],word=k<32?na:k<64?nb:k<96?nc:nd;
+          if(!(word&(1<<(k&31)))) break;
+          next++;
+        }
+        walk(depth+1,na,nb,nc,nd,next,!sample&&h===hits.length&&left[t]?j+1:0,weight,sample);
+        left[t]++;
+      }
+    }
+    walk(0,0,0,0,0,0,0,1,false);
+    if(aborted){
+      total=weights=squares=0;occ.fill(0);sink.fill(0);extra.fill(0);
+      const samples=options.samples??16000;
+      for(let k=0;k<samples;k++) walk(0,0,0,0,0,0,0,1,true);
+      if(!total) return {error:'采样未找到可用布局，请核对标记，或增加采样次数再试。',sparse:true};
+      // Average over transformations that leave observations unchanged.
+      const maps=[];
+      for(let flip=0;flip<2;flip++) for(let rot=0;rot<4;rot++){
+        const map=cells.map((_,i)=>{
+          let x=i%n,y=Math.floor(i/n);
+          if(flip) x=n-1-x;
+          for(let k=0;k<rot;k++) [x,y]=[y,n-1-x];
+          return y*n+x;
+        });
+        if(map.every((j,i)=>cells[i]===cells[j])) maps.push(map);
+      }
+      if(maps.length>1) for(const values of [occ,sink,extra]){
+        const copy=values.slice();
+        for(let i=0;i<size;i++) values[i]=maps.reduce((s,m)=>s+copy[m[i]],0)/maps.length;
+      }
+    }
+    if(!total) return conflict;
+    const stats=cells.map((v,i)=>{
+      const p=Math.min(1,occ[i]/weights),finish=sink[i]/weights,clear=extra[i]/weights;
+      return {i,p,finish,clear};
+    });
+    return {stats,total,exact:!aborted,ess:Math.round(weights*weights/squares)};
+  }
+  function rank(result){
+    return (result.stats||[]).filter(s=>s.p>0).sort((a,b)=>{
+      if(Math.abs(b.p-a.p)>1e-10) return b.p-a.p;
+      return a.i-b.i;
+    });
+  }
+  return {preset,inspect,solve,rank,group,coord,around,rng};
+}
+const Sonar=createSonar();
+
+'use strict';
+// Posterior over whole fleets. A placement has a local id in its length class.
+// Each class has at most 180 possible placements on a 10x10 board.
+function createPosterior(S){
+  const tables=new Map(),W=6,K=4*W;
+  function pop(x){
+    x=x-((x>>>1)&0x55555555);
+    x=(x&0x33333333)+((x>>>2)&0x33333333);
+    return (((x+(x>>>4))&0x0f0f0f0f)*0x01010101)>>>24;
+  }
+  function build(n,diag){
+    const key=n*2+(+diag);
+    if(tables.has(key))return tables.get(key);
+    const list=[],classes=[[],[],[],[]],cover=Array.from({length:n*n},()=>[]),space=new Int32Array(K);
+    for(let l=0;l<4;l++)for(let i=0;i<n*n;i++)for(const d of [1,n]){
+      if(d===1?i%n+l+2>n:i+d*(l+1)>=n*n)continue;
+      const cells=Array.from({length:l+2},(_,j)=>i+j*d);
+      const area=new Set(cells.flatMap(k=>S.around(k,n,diag)));
+      const id=classes[l].length,slot=l*W+(id>>5),bit=1<<(id&31);
+      const p={l,cells,halo:[...area].filter(k=>!cells.includes(k)),d,id,slot,bit,num:list.length,ban:new Int32Array(K)};
+      for(const k of cells)cover[k].push(p);
+      list.push(p);classes[l].push(p);space[slot]|=bit;
+    }
+    for(const p of list)for(const k of [...p.cells,...p.halo])for(const q of cover[k])p.ban[q.slot]|=q.bit;
+    const out={list,classes,cover,space};tables.set(key,out);return out;
+  }
+  function available(mask,l){
+    const k=l*6;
+    return pop(mask[k])+pop(mask[k+1])+pop(mask[k+2])+pop(mask[k+3])+pop(mask[k+4])+pop(mask[k+5]);
+  }
+  function choose(mask,l,rank){
+    for(let k=l*W;;k++){
+      let word=mask[k];
+      const n=pop(word);
+      if(rank>=n){rank-=n;continue}
+      while(rank-->0)word&=word-1;
+      return (k-l*W)*32+31-Math.clz32(word&-word);
+    }
+  }
+  function solve(b,settings={}){
+    const {n,cells,diag}=b,{left,blocked,error}=S.inspect(b);
+    if(error)return {error};
+    const {list,classes,cover,space}=build(n,diag),size=n*n;
+    const hits=[],count=left.reduce((a,b)=>a+b,0),initial=left.slice();
+    for(let i=0;i<size;i++)if(cells[i]===2)hits.push(i);
+    const fail={error:'没有符合条件的布局，请核对命中、击沉和潜艇数量。'};
+    if(!count)return hits.length?fail:{done:true};
+    const need=left.reduce((a,v,j)=>a+v*(j+2),0);
+    if(need>size-cells.filter(c=>c===1||c===3).length-blocked.size||need-hits.length<count)return fail;
+    const masks=Array.from({length:count+1},()=>new Int32Array(K));
+    const valid=masks[0],free=new Int32Array(K),damaged=new Uint8Array(list.length);
+    const hitOptions=Array.from({length:size},()=>[]);
+    for(const p of list){
+      if(!left[p.l])continue;
+      let seen=0,ok=true;
+      for(const k of p.cells){
+        if(cells[k]===2)seen++;
+        if(blocked.has(k)||cells[k]===1||cells[k]===3){ok=false;break}
+      }
+      if(!ok||seen===p.cells.length)continue;
+      for(const k of p.halo)if(cells[k]===2){ok=false;break}
+      if(!ok)continue;
+      valid[p.slot]|=p.bit;
+      damaged[p.num]=seen;
+      if(seen){
+        for(const k of p.cells)if(cells[k]===2)hitOptions[k].push(p);
+      }else free[p.slot]|=p.bit;
+    }
+    hits.sort((a,b)=>hitOptions[a].length-hitOptions[b].length);
+    if(hits.some(i=>!hitOptions[i].length))return fail;
+    for(let l=0;l<4;l++)if(available(valid,l)<left[l])return fail;
+    let seed=79;
+    for(const v of [...cells,...left,+diag])seed=Math.imul(seed^v,16777619);
+    const random=S.rng(seed),chosen=[],covered=new Uint8Array(size),bucket=[];
+    let total=0,weight=0,sq=0,work=0,abort=false;
+    const weights=new Float64Array(list.length),budget=settings.limit??80000,ns=settings.samples??4096;
+    const keep=settings.keep||0,history=[];
+    function add(w){
+      total++;weight+=w;sq+=w*w;
+      for(let j=0;j<count;j++)weights[chosen[j].num]+=w;
+      if(history.length<keep)history.push({w,ships:chosen.slice(0,count)});
+    }
+    function descend(depth,h,w,sample,start){
+      if(depth===count){if(h===hits.length)add(w);return}
+      if(!sample&&++work>budget){abort=true;return}
+      const mask=masks[depth];
+      if(h<hits.length){
+        let choices=0;
+        for(const p of hitOptions[hits[h]]){
+          if(!left[p.l]||!(mask[p.slot]&p.bit))continue;
+          if(sample)bucket[choices++]=p;
+          else{advance(p,depth,h,w,false);if(abort)return}
+        }
+        if(sample&&choices)advance(bucket[Math.floor(random()*choices)],depth,h,w*choices,true);
+        return;
+      }
+      let l=3;while(!left[l])l--;
+      const a=classes[l];
+      if(sample){
+        const len=available(mask,l);
+        if(len)advance(a[choose(mask,l,Math.floor(random()*len))],depth,h,w*len/left[l],true);
+      }else{
+        for(let k=start>>5;k<W;k++){
+          let bits=mask[l*W+k];
+          if(k===(start>>5))bits&=-1<<(start&31);
+          while(bits){
+            const id=k*32+31-Math.clz32(bits&-bits);
+            if(++work>budget){abort=true;return}
+            advance(a[id],depth,h,w,false);if(abort)return;
+            bits&=bits-1;
+          }
+        }
+      }
+    }
+    function advance(p,depth,h,w,sample){
+      const mask=masks[depth],next=masks[depth+1];
+      const hasHit=h<hits.length;
+      let nh=h;
+      if(hasHit){
+        for(const k of p.cells)covered[k]=1;
+        while(nh<hits.length&&covered[hits[nh]])nh++;
+      }
+      chosen[depth]=p;left[p.l]--;
+      if(depth+1===count){
+        if(nh===hits.length)add(w);
+      }else{
+        const max=hasHit?K:(p.l+1)*W;
+        if(hasHit&&nh===hits.length){
+          for(let i=0;i<K;i++)next[i]=mask[i]&free[i]&~p.ban[i];
+        }else for(let i=0;i<max;i++)next[i]=mask[i]&~p.ban[i];
+        descend(depth+1,nh,w,sample,(!hasHit&&left[p.l])?p.id+1:0);
+      }
+      left[p.l]++;
+      if(hasHit)for(const k of p.cells)covered[k]=0;
+    }
+    let bound=1;
+    if(!hits.length)for(let l=0;l<4;l++)for(let j=0;j<left[l];j++)bound*=(available(valid,l)-j)/(j+1);
+    if((!hits.length&&bound>budget*100&&count>3)||(hits.length&&count>4&&size>49&&cells.filter(Boolean).length<10))abort=true;
+    else descend(0,0,1,false,0);
+    if(abort){
+      weights.fill(0);history.length=0;total=weight=sq=0;
+      for(let k=0;k<ns;k++)descend(0,0,1,true,0);
+      if(!total)return {sparse:true,error:'采样没有找到布局，请核对标记或增加采样重试。'};
+    }
+    if(!total)return fail;
+    // The posterior is invariant under a board symmetry that preserves every
+    // observation. Average placement weights, including direction changes.
+    if(abort&&settings.symmetry){
+      const permutations=[];
+      for(let mirror=0;mirror<2;mirror++)for(let turns=0;turns<4;turns++){
+        const map=cells.map((_,i)=>{
+          let x=i%n,y=Math.floor(i/n);
+          if(mirror)x=n-1-x;
+          for(let j=0;j<turns;j++)[x,y]=[y,n-1-x];
+          return y*n+x;
+        });
+        if(cells.every((v,i)=>cells[map[i]]===v))permutations.push(map);
+      }
+      if(permutations.length>1){
+        const source=weights.slice();weights.fill(0);
+        for(const p of list)if(source[p.num])for(const map of permutations){
+          const a=map[p.cells[0]],c=map[p.cells.at(-1)];
+          const q=cover[a].find(t=>t.l===p.l&&t.cells.includes(c));
+          weights[q.num]+=source[p.num]/permutations.length;
+        }
+      }
+    }
+    const active=[];
+    for(const p of list)if(weights[p.num]){
+      weights[p.num]/=weight;active.push(p);
+    }
+    return {weights,active,damaged,hits,left:initial,blocked,total,exact:!abort,ess:Math.round(weight*weight/sq),history,weight,cover};
+  }
+  return {solve,build};
+}
+
+'use strict';
+function createSearch(S,P){
+  function features(b,r){
+    const {cells,n}=b,{hits,weights,damaged,active,blocked,left}=r,N=cells.length;
+    const A=Array.from({length:N},(_,i)=>({i,p:0,finish:0,clear:0,chase:0,short:0,
+      mid:0,halo:0,directions:[0,0,0,0],follow:0,priority:0,cover:0,isolated:0}));
+    const min=2+left.findIndex(x=>x>0);
+    for(const p of active){
+      const w=weights[p.num],boat=p.cells,d=p.d,m=boat.length,hit=damaged[p.num];
+      let space=0;
+      for(const k of p.halo)if(!cells[k]&&!blocked.has(k))space++;
+      for(let j=0;j<m;j++){
+        const i=boat[j];if(cells[i])continue;
+        const s=A[i];s.p+=w;s.short+=w/m;s.halo+=w*space;
+        if(hit===m-1){s.finish+=w;s.clear+=w*space}
+        if(hit)s.chase+=w;
+        if(j>0&&j<m-1)s.mid+=w;
+        if(!hit){
+          if(j)s.directions[d===1?0:2]+=w;
+          if(j<m-1)s.directions[d===1?1:3]+=w;
+        }
+      }
+    }
+    const ranked=A.filter(s=>s.p>0);
+    for(const s of ranked)s.p=Math.min(1,s.p);
+    return {A,ranked,min};
+  }
+  function analyse(b,settings={}){
+    let r=P.solve(b,settings);
+    if(r.sparse)r=P.solve(b,{...settings,samples:Math.max(32000,(settings.samples||0)*2),limit:200000});
+    if(!r.active)return r;
+    return {...r,...features(b,r)};
+  }
+  return {analyse};
+}
+// Policy improvement by rolling every selected action through to completion.
+// Subsequent choices see the same subset of layouts as an observer would.
+// The baseline used inside the tree always chooses the largest hit mass.
+function createRollout(){
+  function plan(b,r,limit=512,width=9){
+    if(!r.exact||r.total>limit||r.history.length!==r.total)return false;
+    const ordered=r.ranked.slice().sort((a,b)=>Math.abs(b.p-a.p)>1e-10?b.p-a.p:a.i-b.i);
+    if(!ordered.length||ordered[0].p>=1-1e-10)return false;
+    const size=b.cells.length,known=Uint8Array.from(b.cells),masses=new Float64Array(size);
+    const options=r.history.map(({ships,w})=>{
+      const indices=[],boats=new Array(size);
+      for(const p of ships)for(const i of p.cells)if(!known[i]){
+        indices.push(i);boats[i]=p.cells;
+      }
+      return {w,indices,boats};
+    });
+    function greedy(group){
+      if(group.length<=1)return 0;
+      masses.fill(0);
+      for(const q of group)for(const i of q.indices)if(!known[i])masses[i]+=q.w;
+      let k=-1,max=0;
+      for(let i=0;i<size;i++)if(masses[i]>max+1e-10*r.weight){k=i;max=masses[i]}
+      if(k<0)return 0;
+      return probe(group,k);
+    }
+    function probe(group,k){
+      const hit=[],water=[],sunk=[];
+      known[k]=1;
+      let cost=0;
+      for(const q of group){
+        const boat=q.boats[k];
+        if(!boat){water.push(q);cost+=q.w;continue}
+        let done=true;
+        for(const j of boat)if(!known[j]){done=false;break}
+        (done?sunk:hit).push(q);
+      }
+      // A sink at k covers exactly the orthogonally connected known hits.
+      cost+=greedy(water)+greedy(hit)+greedy(sunk);
+      known[k]=0;
+      return cost;
+    }
+    let best=Infinity;
+    for(const s of ordered.slice(0,width)){
+      s.misses=probe(options,s.i)/r.weight;
+      if(s.misses<best)best=s.misses;
+    }
+    r.gain=ordered[0].misses-best;
+    return true;
+  }
+  return {plan};
+}
+
+'use strict';
+// Finite posterior control. Use layout equivalence classes rather than a
+// separate node for every ordering of observations. Unknown guaranteed hits
+// are free in the objective and are exhausted before any uncertain probe.
+function createBellman(){
+  function plan(board,r,{width=6,depth=2,exactVars=7,exactN=7,maxStates=160000}={}){
+    if(!r.exact||r.total!==r.history.length||!r.ranked.length)return null;
+    const sorted=r.ranked.slice().sort((a,b)=>b.p-a.p||a.i-b.i);
+    if(sorted[0].p>=1-1e-10)return {i:sorted[0].i,forced:true};
+    const size=board.cells.length,m=r.total,memo=new Map(),counts=new Int32Array(size);
+    const maps=Array.from({length:size},()=>new Uint8Array(m));
+    const worlds=r.history.map(({ships,w},id)=>{
+      if(w!==1)throw Error('Uniform model required');
+      const cells=[];
+      for(const p of ships)for(const k of p.cells){
+        if(board.cells[k])continue;
+        cells.push(k);maps[k][id]=1;
+      }
+      return cells;
+    });
+    const variableLengths=r.left.filter(x=>x).length>1;
+    const rootScores=[];
+    let capped=false,visits=0;
+    function solve(ids,d,root=false){
+      if(ids.length<=1)return 0;
+      const key=d+'|'+ids.join(',');
+      const record=memo.get(key);
+      if(record!==undefined)return record;
+      visits++;
+      counts.fill(0);
+      for(let i=0;i<ids.length;i++){
+        const world=worlds[ids[i]];
+        for(let j=0;j<world.length;j++)counts[world[j]]++;
+      }
+      const arity=ids.length,k0=ids[0];
+      // If fully revealed common cells make up a boat in some but not
+      // all layouts, the sink/no-sink feedback distinguishes them for free.
+      if(variableLengths){
+        for(const s of r.history[k0].ships){
+          let common=true;
+          for(const k of s.cells)if(!board.cells[k]&&counts[k]!==arity){common=false;break}
+          if(common){
+            const yes=[],no=[];
+            for(const id of ids)(r.history[id].ships.includes(s)?yes:no).push(id);
+            if(no.length)return solve(yes,d)+solve(no,d);
+          }
+        }
+        // The first layout may have the longest extension, while another
+        // layout already completes a shorter boat on the same common cells.
+        const fixed=r.history[k0].ships;
+        for(let a=1;a<arity;a++)for(const s of r.history[ids[a]].ships){
+          if(fixed.includes(s))continue;
+          let common=true;
+          for(const k of s.cells)if(!board.cells[k]&&counts[k]!==arity){common=false;break}
+          if(common){
+            const yes=[],no=[];
+            for(const id of ids)(r.history[id].ships.includes(s)?yes:no).push(id);
+            return solve(yes,d)+solve(no,d);
+          }
+        }
+      }
+      const choices=[];
+      for(let i=0;i<size;i++)if(counts[i]&&counts[i]<arity)choices.push(i);
+      if(!choices.length)throw Error('Unresolved identical worlds');
+      choices.sort((a,b)=>counts[b]-counts[a]||a-b);
+      // Widen gradually as the posterior shrinks. Depth zero reproduces
+      // the reference greedy move, even for tiny sets unless fully solved.
+      const free=choices.length<=exactVars||arity<=exactN;
+      const span=typeof width==='function'?width(arity,d):width;
+      let count=free?choices.length:(d>0?Math.min(span,choices.length):1);
+      if(memo.size>=maxStates){count=1;capped=true}
+      let best=Infinity;
+      for(let j=0;j<count;j++){
+        const pos=choices[j],mask=maps[pos],yes=[],no=[];
+        for(let a=0;a<arity;a++){
+          const id=ids[a];
+          if(mask[id])yes.push(id);else no.push(id);
+        }
+        if(no.length>=best)break;
+        const nd=Math.max(d-1,0);
+        const partial=no.length+solve(yes,nd);
+        if(partial>=best)continue;
+        const value=partial+solve(no,nd);
+        if(root)rootScores.push({i:pos,cost:value/arity});
+        best=Math.min(best,value);
+      }
+      if(memo.size<maxStates)memo.set(key,best);
+      return best;
+    }
+    const cost=solve(Array.from({length:m},(_,j)=>j),depth,true)/m;
+    rootScores.sort((a,b)=>a.cost-b.cost);
+    if(!rootScores.length)throw Error('No root action');
+    return {i:rootScores[0].i,cost,rootScores,states:memo.size,visits,capped};
+  }
+  return {plan};
+}
+
+'use strict';
+function createDeep(S,P,Search,Tree,Roll){
+  const posterior=P(S),search=Search(S,posterior),tree=Tree(),roll=Roll();
+  function order(b,r,config='balanced'){
+    const list=r.ranked.slice().sort((a,b)=>Math.abs(a.p-b.p)>1e-10?b.p-a.p:a.i-b.i);
+    const base=list[0],forced=base.p>=1-1e-10;
+    const sorted=(x,y)=>Math.abs(x.cost-y.cost)>1e-10?x.cost-y.cost:y.p-x.p||x.i-y.i;
+    if(forced)return {i:base.i,phase:'certain',order:list.map(s=>s.i)};
+    if(!r.exact||r.history.length!==r.total)return null;
+    const compact=b.n<=4&&r.total<=98;
+    const medium=config==='balanced';
+    const vars=compact?16:medium?6:7;
+    const depth=compact?2:medium?2:3;
+    const width=(size,d)=>size>3600?1:size>900?2:size>250?3:size>50?4:6;
+    let choices,phase='deep';
+    if(r.total>900&&medium){
+      roll.plan(b,r,r.total,12);
+      choices=list.filter(s=>Number.isFinite(s.misses)).map(s=>({i:s.i,cost:s.misses,p:s.p}));
+      phase='look';
+    }else{
+      const out=tree.plan(b,r,{width,depth,exactVars:vars,exactN:vars,maxStates:200000});
+      if(out.capped){
+        roll.plan(b,r,r.total,12);
+        choices=list.filter(s=>Number.isFinite(s.misses)).map(s=>({i:s.i,cost:s.misses,p:s.p}));
+        phase='look';
+      }else{
+        choices=out.rootScores.map(s=>({...s,p:r.A[s.i].p}));
+        if(compact)phase='optimal';
+      }
+    }
+    choices.sort(sorted);
+    const best=choices[0];
+    const order=[...new Set([...choices.map(s=>s.i),...list.map(s=>s.i)])];
+    return {i:best.i,phase,order,cost:best.cost,choices};
+  }
+  function exact(b){
+    const cap=b.n<=6?12000:2048;
+    const r=posterior.solve(b,{limit:100000,samples:1,keep:cap});
+    if(!r.exact||r.total>cap)return null;
+    return search.analyse(b,{limit:100000,samples:1,keep:cap});
+  }
+  return {order,exact};
+}
+
+'use strict';
+function createDecision(S,Posterior,Search,Tree,Roll,Deep){
+  const engine=Deep(S,Posterior,Search,Tree,Roll);
+  function solve(b,settings={}){
+    const r=engine.exact(b);
+    if(!r){
+      const base=S.solve(b,settings);
+      if(!base.stats)return base;
+      return {...base,phase:b.cells.includes(2)?'follow':'explore',order:S.rank(base).map(s=>s.i)};
+    }
+    const decision=engine.order(b,r,'balanced');
+    const stats=r.A.map(({i,p,finish,clear})=>({i,p,finish,clear}));
+    for(const s of decision.choices||[])stats[s.i].misses=s.cost;
+    return {stats,order:decision.order,phase:decision.phase,exact:true,total:r.total,ess:r.total};
+  }
+  return {solve};
+}
+
+const DeepEngine=createDecision(Sonar,createPosterior,createSearch,createBellman,createRollout,createDeep);
+'use strict';
+// Root-sampled belief planning. Each sampled world is queried for the observable
+// response only. All simulated follow-up decisions use the public view.
+function createScenarios(S,P){
+  const boards=new Map();
+  function setup(b){
+    const cacheKey=2*b.n+(+b.diag);
+    if(boards.has(cacheKey))return boards.get(cacheKey);
+    const {list,cover}=P.build(b.n,b.diag),N=b.n*b.n;
+    const skirt=Array.from({length:N},()=>[]);
+    for(const p of list)for(const i of p.halo)skirt[i].push(p);
+    const near=Array.from({length:N},(_,i)=>S.around(i,b.n,false));
+    const entry={list,cover,skirt,near,N};
+    boards.set(cacheKey,entry);return entry;
+  }
+  function prepare(b,r){
+    const {list,cover,skirt,near,N}=setup(b),n=list.length;
+    const local=new Int16Array(4*N),active=new Uint8Array(n),v=new Uint8Array(N);
+    const places=new Int16Array(4),left=new Int16Array(4),factor=new Float64Array(4);
+    const hits=new Uint8Array(N),votes=new Float64Array(N);
+    let nh=0;
+    for(const p of list){
+      if(!r.left[p.l])continue;
+      let ok=true,fresh=0;
+      for(const k of p.cells){
+        if(b.cells[k]===3||b.cells[k]===1||r.blocked.has(k)){ok=false;break}
+        if(!b.cells[k])fresh++;
+      }
+      if(!ok||!fresh)continue;
+      for(const k of p.halo)if(b.cells[k]===2){ok=false;break}
+      if(!ok)continue;
+      active[p.num]=1;places[p.l]++;
+      for(const k of p.cells)local[4*k+p.l]++;
+    }
+    const a0=active.slice(),p0=places.slice(),l0=local.slice();
+    function disable(ps){
+      for(let t=0;t<ps.length;t++){
+        const p=ps[t],d=p.num;
+        if(!active[d])continue;
+        active[d]=0;places[p.l]--;
+        for(let j=0;j<p.cells.length;j++)local[4*p.cells[j]+p.l]--;
+      }
+    }
+    function choose(){
+      for(let l=0;l<4;l++)factor[l]=places[l]?left[l]/places[l]:0;
+      let best=-1,high=0;
+      while(nh&&v[hits[nh-1]]!==2)nh--;
+      if(nh){
+        // Extend the last unresolved segment using legal positions consistent
+        // with the entire contiguous component, including misses on either side.
+        const anchor=hits[nh-1],options=cover[anchor];
+        votes.fill(0);
+        for(let j=0;j<options.length;j++){
+          const p=options[j];
+          if(!active[p.num]||!left[p.l])continue;
+          const line=p.cells;
+          for(let t=0;t<line.length;t++){
+            const k=line[t];if(v[k])continue;
+            if((t&&v[line[t-1]]===2)||(t+1<line.length&&v[line[t+1]]===2))votes[k]+=factor[p.l];
+          }
+        }
+        for(let k=0;k<N;k++)if(votes[k]>high){high=votes[k];best=k}
+        if(best>=0)return best;
+      }
+      for(let k=0;k<N;k++){
+        if(v[k])continue;
+        const off=4*k;
+        const q=local[off]*factor[0]+local[off+1]*factor[1]+local[off+2]*factor[2]+local[off+3]*factor[3];
+        if(q>high){best=k;high=q}
+      }
+      return best;
+    }
+    const answer=new Int16Array(N),remaining=new Int16Array(r.left.reduce((a,c)=>a+c,0));
+    function run(ships,root,trace){
+      active.set(a0);places.set(p0);local.set(l0);v.set(b.cells);left.set(r.left);
+      nh=0;
+      for(const i of r.hits)hits[nh++]=i;
+      answer.fill(-1);
+      for(let j=0;j<ships.length;j++){
+        const p=ships[j];
+        remaining[j]=p.cells.length-r.damaged[p.num];
+        for(const k of p.cells)answer[k]=j;
+      }
+      let target=root,alive=ships.length,misses=0;
+      for(let turn=0;turn<N;turn++){
+        if(target<0||v[target])throw Error('Illegal simulated action '+target);
+        if(trace)trace.push(target);
+        const j=answer[target];
+        if(j<0){v[target]=1;misses++;disable(cover[target])}
+        else if(--remaining[j]){
+          v[target]=2;hits[nh++]=target;
+          disable(skirt[target]);
+        }else{
+          if(!--alive)return misses;
+          const p=ships[j];left[p.l]--;
+          // Only the sunk cells become visible; no unsunk locations are read.
+          for(const k of p.cells){
+            v[k]=3;disable(cover[k]);disable(skirt[k]);
+          }
+        }
+        target=choose();
+      }
+      throw Error('Rollout did not complete');
+    }
+    return run;
+  }
+  return {prepare};
+}
+'use strict';
+// Gain is measured against converting all current charges. Reaching a milestone
+// adds its exchange value AND increases future spending capacity. Every later
+// action (including one funded by that milestone) pays the same exchange cost.
+function createCoins(S,posterior,scenarios){
+  const P=posterior(S),sim=scenarios(S,P);
+function futureValue(firstZone,start,maximum,rate,diag){
+  const cache=new Map();
+  function paths(zone){
+    if(cache.has(zone))return cache.get(zone);
+    const b={...S.preset(zone),diag};
+    const r=P.solve(b,{limit:2200,keep:2300,samples:1024});
+    if(r.error||r.history.length!==r.total)throw Error('后续海域布局不足');
+    const probs=new Float64Array(b.cells.length);
+    for(const p of r.active)for(const i of p.cells)probs[i]+=r.weights[p.num];
+    const root=probs.indexOf(Math.max(...probs)),run=sim.prepare(b,r);
+    const records=[];
+    const at=new Int16Array(b.cells.length);
+    for(const {ships,w} of r.history){
+      const trace=[],need=ships.map(p=>p.cells.length);
+      at.fill(-1);
+      ships.forEach((p,j)=>p.cells.forEach(i=>at[i]=j));
+      run(ships,root,trace);
+      const steps=trace.map(i=>at[i]<0?0:--need[at[i]]===0?2:1);
+      records.push({steps,p:w/r.weight});
+    }
+    cache.set(zone,records);
+    return records;
+  }
+  function from(zone,k,limit){
+    if(limit<1||k>=80)return [0];
+    const fleet=S.preset(zone).fleet;
+    const hits=fleet.reduce((n,c,i)=>n+c*(i+2),0);
+    const n=fleet.reduce((a,c)=>a+c,0);
+    let totalGifts=0;
+    for(let j=1;j<=n;j++)totalGifts+=schedule[k+j]?.[1]||0;
+    const tail=from(Math.min(11,zone+1),k+n,limit+totalGifts-hits);
+    const diff=new Float64Array(limit+1),ends=new Map();
+    for(const {steps,p} of paths(zone)){
+      let sunk=0,gifts=0,required=0;
+      for(let t=0;t<steps.length;t++){
+        required=Math.max(required,t+1-gifts);
+        if(required>limit)break;
+        let delta=(steps[t]?10:0)-rate;
+        if(steps[t]===2){
+          const [coins,extra]=schedule[k+(++sunk)]||[0,0];
+          gifts+=extra;delta+=coins+extra*rate;
+          if(sunk===n){
+            delta+=50;
+            const id=required+':'+(t+1-gifts);
+            ends.set(id,(ends.get(id)||0)+p);
+          }
+        }
+        diff[required]+=delta*p;
+      }
+    }
+    const best=new Float64Array(limit+1);
+    for(let j=1;j<=limit;j++)best[j]=best[j-1]+diff[j];
+    for(const [id,p] of ends){
+      const [min,cost]=id.split(':').map(Number);
+      for(let j=min;j<=limit;j++)best[j]+=p*(tail[j-cost]||0);
+    }
+    for(let j=1;j<=limit;j++)best[j]=Math.max(0,best[j],best[j-1]);
+    return best;
+  }
+  return from(firstZone,start,maximum);
+}
+  const schedule={5:[0,5],10:[0,10],15:[0,10],20:[50,0],25:[50,0],30:[0,10],35:[75,0],40:[75,0],45:[0,20],50:[100,0],55:[100,0],60:[200,0],65:[0,30],70:[250,0],80:[500,0]};
+  const eps=1e-8;
+  function solve(board,options={}){
+    const {b,k,rate}=board.bank;
+    const samples=Math.max(12000,options.samples||0),limit=24000;
+    const r=P.solve(board,{limit,keep:Math.max(samples,limit+1),samples});
+    if(r.error||r.done)return r;
+    if(r.history.length!==r.total)throw Error('布局集合不完整');
+    const count=r.history[0].ships.length,N=board.cells.length;
+    const stats=board.cells.map((_,i)=>({i,p:0,finish:0}));
+    for(const p of r.active)for(const i of p.cells)if(!board.cells[i]){
+      stats[i].p+=r.weights[p.num];
+      if(r.damaged[p.num]===p.cells.length-1)stats[i].finish+=r.weights[p.num];
+    }
+    const available=stats.filter(s=>s.p>0),size=available.length;
+    for(const s of available)s.p=Math.min(1,s.p);
+    const gear=Array.from({length:count+1},(_,j)=>{
+      const [coin,extra]=j&&k!=null?schedule[k+j]||[0,0]:[0,0];
+      return {extra,prize:j?coin+extra*rate+(j===count?50:0):0};
+    });
+    const answer={stats,exact:r.exact,total:r.total,ess:r.ess,order:[]};
+    if(!Number.isInteger(b)||b<=0)return answer;
+    if(!r.exact&&r.total<40)return {error:'可行样本太少，暂不建议按此停手。请核对棋盘或复算。',sparse:true};
+    const missing=r.left.reduce((a,v,i)=>a+v*(i+2),0)-r.hits.length;
+    const bonus=gear.some(g=>g.extra);
+    const look=k!=null&&k+count<80&&board.bank.across!==false;
+    // Even from zero progress the preset boards through 80 cannot consume
+    // 2,000 distinct cells. Surplus is already in the redemption baseline.
+    const cap=look?Math.max(size,Math.min(2000,b)):size;
+    const spare=cap+gear.reduce((v,g)=>v+g.extra,0)-missing;
+    const tail=look?futureValue(Math.min(11,board.zone+1),k+count,spare,rate,board.diag):[0];
+    const future=tail.some(x=>x>1e-8);
+    // Bounded search switches to an observable policy before memory blows up.
+    let curve;
+    if(r.exact&&size<=16){
+      const horizon=look?cap:bonus||size<=10?size:Math.min(size,Math.max(5,b));
+      curve=tree(true,horizon);
+      if(curve&&horizon<size&&!curve.some(x=>x?.gain>eps)){
+        const long=tree(false,size);
+        for(let j=horizon+1;j<=size;j++)curve[j]={...long[j],limited:true};
+      }
+    }
+    if(!curve)curve=r.exact&&r.total<=600?tree(false,cap):roll();
+    const a=curve[Math.min(b,cap)];
+    const first=curve.findIndex(x=>x?.gain>eps);
+    const unstable=first>0&&curve.some((x,j)=>j>first&&x.gain<=eps);
+    const partial=curve.some(x=>x?.limited);
+    const exactStop=!future&&(!partial||first>0&&!curve[first].limited);
+    const gain=Math.abs(a.gain)<eps?0:a.gain;
+    const go=gain>0;
+    answer.order=go?[a.i]:[];
+    answer.coins={go,i:a.i,net:gain,keep:rate*b,play:rate*b+gain,prob:a.prob,noise:a.noise,unstable,
+      first,exactStop,exact:!a.limited&&!future,future,missing,count,size,cap:curve.length-1};
+    return answer;
+
+    // One information state contains ALL layouts consistent with the observed
+    // history. A sink reveals the completed segment, a partial hit only its cell.
+    function tree(full,horizon){
+      const memo=new Map(),cut={},used=new Uint8Array(N);
+      let work=0,nodes=0;
+      const worlds=r.history.map(({ships},id)=>{
+        const at=new Array(N);
+        for(const p of ships)for(const i of p.cells)if(!board.cells[i])at[i]=p;
+        return {at,id};
+      });
+      function visit(ws,d,sunk,depth,mask){
+        const key=full?mask+'|'+ws.map(w=>w.id).join(','):null;
+        if(full&&memo.has(key))return memo.get(key);
+        if(full&&(++nodes>Math.min(65000,1100000/(horizon+85*(+bonus)))||(work+=ws.length)>800000))throw cut;
+        const scores=new Map();
+        for(const w of ws)for(const {i} of available){
+          if(used[i]||!w.at[i])continue;
+          const p=w.at[i];
+          let item=scores.get(i);
+          if(!item)scores.set(i,item={i,h:0,f:0});
+          item.h++;
+          if(p.cells.every(t=>t===i||board.cells[t]||used[t]))item.f++;
+        }
+        const best=Array(d+1);
+        const moves=[...scores.values()].sort((a,b)=>b.h-a.h||b.f-a.f||a.i-b.i);
+        if(!full&&moves.length>1){
+          const fav=moves.reduce((x,y)=>x.f>=y.f?x:y);
+          moves.length=Math.min(moves.length,depth===0?4:1);
+          if(depth===0&&!moves.includes(fav))moves.push(fav);
+        }
+        for(const {i} of moves){
+          const parts=new Map();
+          used[i]=1;
+          for(const w of ws){
+            const p=w.at[i],o=!p?-2:p.cells.every(t=>board.cells[t]||used[t])?p.num:-1;
+            if(!parts.has(o))parts.set(o,[]);
+            parts.get(o).push(w);
+          }
+          const gain=new Float64Array(d+1),chance=new Float64Array(d+1);
+          for(const [o,subset] of parts){
+            const killed=o>=0,next=sunk+Number(killed),q=subset.length/ws.length;
+            const {extra,prize}=killed?gear[next]:gear[0];
+            const reward=(o===-2?0:10)+prize-rate;
+            const rem=future?d-1+extra:Math.min(size-depth-1,d-1+extra);
+            const child=next<count&&rem>0?visit(subset,rem,next,depth+1,full?mask|(1n<<BigInt(i)):0n):null;
+            for(let j=1;j<=d;j++){
+              const f=child?.[Math.min(rem,j-1+extra)];
+              const act=f&&f.gain>eps;
+              gain[j]+=q*(reward+(act?f.gain:0)+(next===count?(tail[j-1+extra]||0):0));
+              chance[j]+=q*(killed?1:act?f.prob:0);
+            }
+          }
+          used[i]=0;
+          for(let j=1;j<=d;j++){
+            const old=best[j];
+            if(!old||gain[j]>old.gain+eps||(Math.abs(gain[j]-old.gain)<=eps&&chance[j]>old.prob+eps))
+              best[j]={gain:gain[j],prob:chance[j],i,limited:!full};
+          }
+        }
+        if(full)memo.set(key,best);
+        return best;
+      }
+      try{return visit(worlds,horizon,0,0,0n)}catch(e){if(e!==cut)throw e;return null}
+    }
+
+    // For broad posteriors, compare fixed search and pursuit policies.
+    // The split is by independent importance samples, before choosing a cell.
+    // One trajectory supplies all affordable caps using prefix differences.
+    function roll(){
+      const mid=r.exact?r.total:Math.floor(r.total/2);
+      const train=r.history.slice(0,mid),test=r.exact?train:r.history.slice(mid);
+      const hits=new Float64Array(N),ends=new Float64Array(N);
+      for(const {ships,w} of train)for(const p of ships)for(const i of p.cells)if(!board.cells[i]){
+        hits[i]+=w;
+        if(p.cells.length===r.damaged[p.num]+1)ends[i]+=w;
+      }
+      const pool=available.map(t=>t.i).filter(i=>hits[i]>0).sort((a,b)=>hits[b]-hits[a]||a-b);
+      if(!pool.length||!test.length)throw Error('有效样本不足');
+      const roots=pool.slice(0,2);
+      if(ends.some(Boolean)){
+        const fin=pool.reduce((x,y)=>ends[x]>=ends[y]?x:y);
+        if(!roots.includes(fin))roots.push(fin);
+      }
+      const run=sim.prepare(board,r);
+      const rules=[1,2,3,5,8,12,20,Infinity].filter(x=>x<size||x===Infinity);
+      // Rule k pursues a hit until the next sink, giving up after k blank
+      // opening shots. The final rule continues through the entire zone.
+      const vec=()=>new Float64Array(cap+2);
+      function evaluate(group,i){
+        const curves=Array.from({length:rules.length+1},()=>({v:vec(),p:vec(),sq:vec(),lin:vec()}));
+        let mass=0,w2=0;
+        const at=new Int16Array(N),need=new Int16Array(count);
+        for(const {ships,w} of group){
+          const trace=[];
+          run(ships,i,trace);
+          mass+=w;w2+=w*w;
+          at.fill(-1);
+          ships.forEach((p,j)=>{
+            need[j]=p.cells.length-r.damaged[p.num];
+            for(const c of p.cells)at[c]=j;
+          });
+          let gained=0,required=0,gifts=0,sunk=0,found=!!r.hits.length,start=0;
+          for(let t=0;t<trace.length;t++){
+            const j=at[trace[t]];
+            required=Math.max(required,t+1-gifts);
+            const old=gained,kills=sunk;
+            gained-=rate;
+            if(j>=0){
+              found=true;gained+=10;
+              if(!--need[j]){
+                const g=gear[++sunk];
+                gained+=g.prize;gifts+=g.extra;
+              }
+            }
+            const delta=(gained-old)*w;
+            for(let m=start;m<curves.length;m++){
+              const c=curves[m];
+              c.v[required]+=delta;
+              if(!kills&&sunk)c.p[required]+=w;
+              c.sq[required]+=w*delta*(gained+old);
+              c.lin[required]+=w*delta;
+              if(future&&sunk===count){
+                let last=gained;
+                for(let h=required;h<=cap;h++){
+                  const now=gained+(tail[h+gifts-t-1]||0);
+                  if(now!==last){
+                    const inc=(now-last)*w;
+                    c.v[h]+=inc;c.lin[h]+=w*inc;c.sq[h]+=w*inc*(now+last);
+                    last=now;
+                  }
+                }
+              }
+            }
+            if(sunk)start=rules.length;
+            else if(!found)while(rules[start]<=t+1)start++;
+          }
+        }
+        for(const c of curves){
+          for(const a of Object.values(c))for(let j=1;j<=cap;j++)a[j]+=a[j-1];
+          c.mass=mass;c.w2=w2;
+        }
+        return curves;
+      }
+      const picks=Array(cap+1);
+      for(const i of roots){
+        const fitted=evaluate(train,i),validation=r.exact?fitted:evaluate(test,i);
+        for(let j=1;j<=cap;j++){
+          for(let m=0;m<fitted.length;m++){
+            const f=fitted[m],score=f.v[j]/f.mass,v=validation[m];
+            if(picks[j]&&score<=picks[j].score+eps)continue;
+            const gain=v.v[j]/v.mass;
+            const noise=r.exact?0:Math.sqrt(Math.max(0,v.sq[j]-2*gain*v.lin[j]+gain*gain*v.w2))/v.mass;
+            picks[j]={i,gain,score,prob:v.p[j]/v.mass,noise,limited:true};
+          }
+        }
+      }
+      // Any smaller budget is implementable by setting aside the excess.
+      // Select caps on training data only. Mark unstable boundaries in the UI.
+      for(let j=2;j<=cap;j++)if(picks[j-1].score>=picks[j].score-eps)picks[j]=picks[j-1];
+      return picks;
+    }
+  }
+  return {solve,schedule};
+}
+
+const CoinEngine=createCoins(Sonar,createPosterior,createScenarios);
+'use strict';
+// The packer inserts the same public placement counters / pursuit method as
+// V1.3.2, and the scatter sampler used in the timing study, inside this factory.
+function createMixed(S,Posterior,schedule){
+  const P=Posterior(S);
+    const boards=new Map();
+  function setup(b){
+    const cacheKey=2*b.n+(+b.diag);
+    if(boards.has(cacheKey))return boards.get(cacheKey);
+    const {list,cover}=P.build(b.n,b.diag),N=b.n*b.n;
+    const skirt=Array.from({length:N},()=>[]);
+    for(const p of list)for(const i of p.halo)skirt[i].push(p);
+    const near=Array.from({length:N},(_,i)=>S.around(i,b.n,false));
+    const entry={list,cover,skirt,near,N};
+    boards.set(cacheKey,entry);return entry;
+  }
+function mix(x){
+  x=Math.imul(x^(x>>>16),0x7feb352d);x=Math.imul(x^(x>>>15),0x846ca68b);return (x^(x>>>16))>>>0;
+}
+// This is the only function that draws the scatter. The selected cell is
+// public. Hidden occupancy is used solely by the game's guarantee mechanism.
+function scatter(open,aim,truth,seed,model){
+  const rng=S.rng(seed),choose=a=>a[Math.floor(rng()*a.length)];
+  const seen=new Set();
+  function fill(){
+    while(seen.size<Math.min(6,open.length))seen.add(choose(open));
+  }
+  if(model!=='six')seen.add(aim);
+  if(model==='forced'){
+    const others=open.filter(i=>truth[i]>=0&&i!==aim);
+    if(others.length)seen.add(choose(others));
+  }
+  fill();
+  if(model==='conditional'){
+    while(![...seen].some(i=>truth[i]>=0)){
+      seen.clear();seen.add(aim);fill();
+    }
+  }else if(![...seen].some(i=>truth[i]>=0)){
+    const pool=[...seen].filter(i=>model==='six'||i!==aim);
+    seen.delete(choose(pool));seen.add(choose(open.filter(i=>truth[i]>=0)));
+  }
+  return [...seen];
+}
+
+  function simulator(b,r){
+        const {list,cover,skirt,near,N}=setup(b),n=list.length;
+    const local=new Int16Array(4*N),active=new Uint8Array(n),v=new Uint8Array(N);
+    const places=new Int16Array(4),left=new Int16Array(4),factor=new Float64Array(4);
+    const hits=new Uint8Array(N),votes=new Float64Array(N);
+    let nh=0;
+    for(const p of list){
+      if(!r.left[p.l])continue;
+      let ok=true,fresh=0;
+      for(const k of p.cells){
+        if(b.cells[k]===3||b.cells[k]===1||r.blocked.has(k)){ok=false;break}
+        if(!b.cells[k])fresh++;
+      }
+      if(!ok||!fresh)continue;
+      for(const k of p.halo)if(b.cells[k]===2){ok=false;break}
+      if(!ok)continue;
+      active[p.num]=1;places[p.l]++;
+      for(const k of p.cells)local[4*k+p.l]++;
+    }
+    const a0=active.slice(),p0=places.slice(),l0=local.slice();
+    function disable(ps){
+      for(let t=0;t<ps.length;t++){
+        const p=ps[t],d=p.num;
+        if(!active[d])continue;
+        active[d]=0;places[p.l]--;
+        for(let j=0;j<p.cells.length;j++)local[4*p.cells[j]+p.l]--;
+      }
+    }
+    function choose(){
+      for(let l=0;l<4;l++)factor[l]=places[l]?left[l]/places[l]:0;
+      let best=-1,high=0;
+      while(nh&&v[hits[nh-1]]!==2)nh--;
+      if(nh){
+        // Extend the last unresolved segment using legal positions consistent
+        // with the entire contiguous component, including misses on either side.
+        const anchor=hits[nh-1],options=cover[anchor];
+        votes.fill(0);
+        for(let j=0;j<options.length;j++){
+          const p=options[j];
+          if(!active[p.num]||!left[p.l])continue;
+          const line=p.cells;
+          for(let t=0;t<line.length;t++){
+            const k=line[t];if(v[k])continue;
+            if((t&&v[line[t-1]]===2)||(t+1<line.length&&v[line[t+1]]===2))votes[k]+=factor[p.l];
+          }
+        }
+        for(let k=0;k<N;k++)if(votes[k]>high){high=votes[k];best=k}
+        if(best>=0)return best;
+      }
+      for(let k=0;k<N;k++){
+        if(v[k])continue;
+        const off=4*k;
+        const q=local[off]*factor[0]+local[off+1]*factor[1]+local[off+2]*factor[2]+local[off+3]*factor[3];
+        if(q>high){best=k;high=q}
+      }
+      return best;
+    }
+
+    const owner=new Int16Array(N),need=new Int16Array(N);
+    const small=b.n<=5&&r.exact&&r.total<=2200;
+    const seen=new Map();
+    function pick(){
+      if(!small)return choose();
+      const key=v.join('');
+      if(seen.has(key))return seen.get(key);
+      const vote=new Uint32Array(N);
+      outer:for(const {ships} of r.history){
+        let covered=0;
+        for(const p of ships){
+          let complete=true,sunk=false;
+          for(const i of p.cells){
+            if(v[i]===1)continue outer;
+            if(v[i]===0)complete=false;
+            else {covered++;if(v[i]===3)sunk=true}
+          }
+          if(complete!==sunk)continue outer;
+          if(sunk&&p.cells.some(i=>v[i]!==3))continue outer;
+        }
+        if(covered!==shown)continue;
+        for(const p of ships)for(const i of p.cells)if(!v[i])vote[i]++;
+      }
+      const best=vote.indexOf(Math.max(...vote));
+      if(!vote[best])return choose();
+      if(seen.size<6000)seen.set(key,best);
+      return best;
+    }
+    let shown=0;
+    // The policy observes only the chosen aim, public damage and remaining
+    // fleet. Occupancy is queried by the environment after each commitment.
+    return function run(ships,aim,red,policy,seed,emit){
+      active.set(a0);places.set(p0);local.set(l0);left.set(r.left);v.set(b.cells);
+      for(const i of r.blocked)v[i]=1;
+      nh=0;
+      for(const i of r.hits)hits[nh++]=i;
+      let damaged=r.hits.length,alive=ships.length,used=0;
+      shown=damaged;
+      owner.fill(-1);
+      for(let j=0;j<ships.length;j++){
+        const p=ships[j];need[j]=p.cells.length-r.damaged[p.num];
+        for(const i of p.cells)owner[i]=j;
+      }
+      for(let turn=0;turn<N;turn++){
+        const special=turn===0?red:
+          policy==='next'?turn===1:
+          policy==='hunt'?!damaged&&used<(red?2:1):
+          policy==='last'?!damaged&&alive===1&&used<(red?2:1):
+          policy==='chain'?!damaged:
+          policy==='burst';
+        if(aim<0||v[aim])throw Error('没有可选格');
+        let tiles=[aim];
+        if(special){
+          const open=[];
+          for(let i=0;i<N;i++)if(!v[i])open.push(i);
+          tiles=scatter(open,aim,owner,mix(seed^Math.imul(++used,0x61c88647)),'repair');
+        }
+        let h=0,s=0;
+        // All landing cells were selected on the pre-action board.
+        for(const i of tiles){
+          const j=owner[i];
+          if(j<0){v[i]=1;disable(cover[i]);continue}
+          h++;shown++;damaged++;
+          v[i]=2;hits[nh++]=i;disable(skirt[i]);
+          if(--need[j]===0){
+            const p=ships[j];alive--;s++;left[p.l]--;damaged-=p.cells.length;
+            for(const k of p.cells){v[k]=3;disable(cover[k]);disable(skirt[k])}
+            for(const k of p.halo)if(!v[k])v[k]=1;
+          }
+        }
+        if(!emit(special,h,s,damaged,turn)||!alive)return;
+        aim=pick();
+      }
+      throw Error('推演未结束');
+    };
+  }
+  function solve(board,opt={}){
+    const {b:blue,red,rate,k,across}=board.bank;
+    const fine=(opt.samples||0)>16000;
+    const endZone=!across||k>=80;
+    function make(b,root){
+      const samples=root?(fine?48000:16000):2400;
+      const r=P.solve(b,{limit:root?20000:2200,keep:Math.max(samples,20002),samples});
+      if(r.error||r.done)return r;
+      if(r.total!==r.history.length||(!r.exact&&r.total<24))return {error:'可行布局不足，请核对棋盘或增加采样。',sparse:true};
+      const stats=b.cells.map((_,i)=>({i,p:0,finish:0}));
+      for(const p of r.active)for(const i of p.cells)if(!b.cells[i]){
+        stats[i].p+=r.weights[p.num];
+        if(r.damaged[p.num]+1===p.cells.length)stats[i].finish+=r.weights[p.num];
+      }
+      for(const s of stats)s.p=Math.min(1,s.p);
+      const order=stats.filter(s=>s.p>0).sort((a,b)=>b.p-a.p||b.finish-a.finish||a.i-b.i);
+      const best=order[0].i;
+      const fin=order.reduce((a,b)=>a.finish>=b.finish?a:b).i;
+      const missing=r.left.reduce((n,c,j)=>n+c*(j+2),0)-r.hits.length;
+      const count=r.history[0].ships.length;
+      return {b,r,stats,best,fin,order,count,missing,sim:simulator(b,r)};
+    }
+    const current=make(board,true);
+    if(current.error||current.done)return current;
+    const {r,stats,count,missing}=current;
+    const rootN=fine?3072:768,futureN=fine?384:144;
+    // Stratified inverse-CDF sampling gives high-weight layouts their
+    // posterior mass. Identical draws compare all plans on paired boards.
+    function worlds(state,target,salt){
+      const r=state.r,random=S.rng(mix(0x5c927^salt));
+      const size=r.exact&&r.total<=target?Math.ceil(target/r.total)*r.total:target;
+      let j=0,sum=r.history[0].w;
+      const draws=[];
+      for(let n=0;n<size;n++){
+        const x=(n+random())/size*r.weight;
+        while(j<r.history.length-1&&sum<x)sum+=r.history[++j].w;
+        draws.push({ships:r.history[j].ships,seed:Math.floor(random()*4294967296)});
+      }
+      return draws;
+    }
+    function plan(state,progress,draws,aim,firstRed,policy,root){
+      const groups=new Map(),clears=new Map();
+      let firstHits=0,firstSinks=0,used=0,spent=0,required=0,sunk=0,prev=0;
+      const mass=1/draws.length;
+      function emit(special,h,s,damaged,t){
+        if(special)used++;
+        else required=Math.max(required,++spent);
+        if(used>red)return false;
+        if(t===0){firstHits+=h;firstSinks+=+(s>0)}
+        let delta=10*h-(special?30:rate);
+        for(let n=0;n<s;n++){
+          const level=progress+(++sunk);
+          const [reward,extra]=level>Math.max(k,board.bank.credit||0)?schedule[level]||[0,0]:[0,0];
+          delta+=reward+rate*extra;spent-=extra;
+        }
+        const done=sunk===state.count;
+        if(done)delta+=50;
+        // The same complete trajectory also scores inexpensive adaptive exits:
+        // after one step, after the first sink, and when no pursuit is active.
+        const id=required*128+used;
+        let g=groups.get(id);
+        if(!g)groups.set(id,g={required,used,v:0,one:0,chase:0,until:0});
+        const d=mass*delta;
+        g.v+=d;if(!t)g.one+=d;
+        if(!(prev&1))g.chase+=d;
+        if(!(prev&2))g.until+=d;
+        if(done){
+          const key=id*256+spent;
+          let c=clears.get(key);
+          if(!c)clears.set(key,c={required,used,spent,v:0,one:0,chase:0,until:0});
+          c.v+=mass;if(!t)c.one+=mass;
+          if(!(prev&1))c.chase+=mass;
+          if(!(prev&2))c.until+=mass;
+        }
+        if(!damaged)prev|=1;
+        if(s)prev|=2;
+        return true;
+      }
+      for(const w of draws){
+        used=spent=required=sunk=prev=0;
+        state.sim(w.ships,aim,firstRed,policy,w.seed,emit);
+      }
+      return {aim,firstRed,policy,rows:[...groups.values()],ends:[...clears.values()],
+        hit:firstHits*mass,sink:firstSinks*mass};
+    }
+    function plans(state,progress,root,zone){
+      const list=[],draws=worlds(state,root?rootN:futureN,zone*100+progress);
+      const aims=[state.best];
+      if(root&&state.fin!==state.best)aims.push(state.fin);
+      if(root&&aims.length===1&&state.order.length>1&&state.order[1].p>.65*state.order[0].p)
+        aims.push(state.order[1].i);
+      for(const i of aims)for(const firstRed of [false,true]){
+        if(root&&!firstRed&&!blue)continue;
+        const choices=['hold'];
+        if(i===state.best&&red>Number(firstRed)){
+          choices.push('hunt');
+          if(root||firstRed)choices.push('next');
+          if(state.count>1)choices.push('last');
+          if(red>2)choices.push('chain','burst');
+        }
+        for(const p of choices)list.push(plan(state,progress,draws,i,firstRed,p,root));
+      }
+      return list;
+    }
+    const futureZones=new Map(),memo=new Map(),fresh=new Map();
+    function value(t,B,R,progress,zone,fleetSize){
+      let v=0,one=0,chase=0,until=0;
+      for(const g of t.rows)if(g.required<=B&&g.used<=R){
+        v+=g.v;one+=g.one;chase+=g.chase;until+=g.until;
+      }
+      if(!endZone&&progress+fleetSize<80)for(const g of t.ends)if(g.required<=B&&g.used<=R){
+        const more=continuation(Math.min(11,zone+1),progress+fleetSize,B-g.spent,R-g.used);
+        v+=more*g.v;one+=more*g.one;chase+=more*g.chase;until+=more*g.until;
+      }
+      return Math.max(v,one,chase,until);
+    }
+    function continuation(zone,progress,B,R){
+      if(!B&&!R||progress>=80)return 0;
+      const tag=zone*100+progress;
+      const futureCount=Math.ceil((80-progress)/5)+4;
+      B=Math.min(B,100*futureCount);R=Math.min(R,17*futureCount);
+      const key=(tag*2500+B)*512+R;
+      if(memo.has(key))return memo.get(key);
+      let next=futureZones.get(tag);
+      if(!next){
+        let state=fresh.get(zone);
+        if(!state){
+          state=make({...S.preset(zone),diag:board.diag},false);
+          if(state.error||state.done)throw Error('后续棋盘不可用');
+          fresh.set(zone,state);
+        }
+        next={count:state.count,options:plans(state,progress,false,zone)};
+        futureZones.set(tag,next);
+      }
+      let best=0;
+      for(const p of next.options)if(p.firstRed?R:B)
+        best=Math.max(best,value(p,B,R,progress,zone,next.count));
+      memo.set(key,best);return best;
+    }
+    const all=plans(current,k,true,board.zone);
+    const keep=blue*rate+red*30;
+    const scores={normal:null,special:null};
+    // Compare caps on current blue spending as well. A lower cap is
+    // implementable by simply setting aside the excess for conversion.
+    const maxB=Math.min(blue,100);
+    const byBudget=new Float64Array(maxB+1);
+    for(const t of all){
+      let gain=-Infinity;
+      for(let i=t.firstRed?0:1;i<=maxB;i++){
+        const v=value(t,i,red,k,board.zone,count);
+        gain=Math.max(gain,v);
+        byBudget[i]=Math.max(byBudget[i],gain);
+      }
+      if(blue>maxB)gain=Math.max(gain,value(t,blue,red,k,board.zone,count));
+      const name=t.firstRed?'special':'normal';
+      if(!scores[name]||gain>scores[name].gain+1e-7)
+        scores[name]={i:t.aim,gain:Math.abs(gain)<1e-7?0:gain,total:keep+gain,hit:t.hit,sink:t.sink};
+    }
+    let action='stop',gain=0;
+    for(const name of ['normal','special'])if(scores[name]&&scores[name].gain>gain+1e-7){
+      action=name;gain=scores[name].gain;
+    }
+    const order=action==='stop'?[]:[scores[action].i];
+    return {stats,order,total:r.total,ess:r.ess,exact:r.exact,mixed:{...scores,action,keep,gain,missing,count,
+      first:byBudget.findIndex(v=>v>1e-7),future:futureZones.size>0,samples:rootN,fine}};
+  }
+  return {solve};
+}
+
+const Mixed=createMixed(Sonar,createPosterior,CoinEngine.schedule);
+function calculate(board,options){
+  if(options.mode===4){try{return (board.bank.red>0&&board.bank.b!==null?Mixed:CoinEngine).solve(board,options)}catch(e){return {error:"推演未完成，请核对标记或重试。"+e.message}}}
+  return DeepEngine.solve(board,options);
+}</script>
+<script>function displayMethod(result,mode){
+  const line=document.getElementById('explain'),badge=document.getElementById('stage');
+  const mark=(tag,tip)=>{badge.textContent=tag;line.textContent=tip};
+  if(mode===4||!result?.stats){mark('','');return}
+  if(mode===3){
+    const phase=result.phase;
+    if(phase==='certain')mark('确定命中','全部可行布局都包含这个位置，建议先点这里。');
+    else if(phase==='explore'||phase==='follow'){
+      mark(phase==='explore'?'搜索':'追击','可行布局较多，先按命中率推荐。缩小范围后会自动切换到残局推演。');
+    }else{
+      const current=result.stats[result.order[0]],loss=current.misses.toFixed(2);
+      const hint=phase==='optimal'?'全部分支均已求解。':phase==='look'?'比较候选位置，再按命中概率从高到低模拟后续选择。':'比较多步决策和不同反馈下的后续选择。';
+      mark(phase==='optimal'?'最优决策':phase==='look'?'残局推演':'多步推演',hint+'从首选格开始，预计还会点空 '+loss+' 次。');
+    }
+    return;
+  }
+
+}
+
+'use strict';
+const $=id=>document.getElementById(id);
+const paths={
+  down:'M6 9l6 6 6-6', next:'M9 5l7 7-7 7',close:'M5 5l14 14M5 19L19 5',
+  help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2M12 17h.01',
+  undo:'M9 5l-6 6 6 6M3 11h12q6 0 6 7',
+  reset:'M3 4v6h6M3 10a9 9 0 1 1 1 7',
+  aim:'M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0M12 1v5m0 12v5M1 12h5m12 0h5M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+  layers:'M2 8l10-5 10 5-10 5ZM2 12l10 5 10-5M2 16l10 5 10-5',
+  settings:'M3 7h6m4 0h8M3 17h10m4 0h4M13 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  miss:'M5 5l14 14M19 5L5 19',hit:'M13 2L4 14h7l-1 8 10-13h-8Z',
+  sunk:'M9 6a3 3 0 1 1 6 0 3 3 0 1 1-6 0M12 9v12m-4-9h8M3 14q1 6 9 7 8-1 9-7m0 0-3 2M3 14l3 2',
+  erase:'M4 16l10-12q1-1 2 0l5 4q1 1 0 2L11 21H8l-4-3q-1-1 0-2M9 10l8 6M10 21h11',
+  calc:'M5 3h14v18H5ZM8 7h8M9 12h.2m5 0h.2M9 16h.2m5 0h.2'
+};
+const icon=k=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
+document.querySelectorAll('[data-icon]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.icon)));
+document.querySelectorAll('.close').forEach(e=>e.onclick=()=>e.closest('dialog').close());
+const names=['未探索','未命中','命中','已击沉'], symbols=['erase','miss','hit','sunk'];
+const key='sonar-local-v142-coins';
+let board=Sonar.preset(1), smart=3, tool=1, result=null, stack=[], saved=true, worker, timer, toastTimer;
+function valid(b){
+  return b && Number.isInteger(b.zone)&&b.zone>=1&&b.zone<=11&&Number.isInteger(b.n)&&b.n>=3&&b.n<=10&&
+    Array.isArray(b.cells)&&b.cells.length===b.n*b.n&&b.cells.every(v=>[0,1,2,3].includes(v))&&
+    Array.isArray(b.fleet)&&b.fleet.length===4&&b.fleet.every(v=>Number.isInteger(v)&&v>=0&&v<=9)&&typeof b.diag==='boolean';
+}
+try{
+  const currentSave=localStorage.getItem(key);
+  const data=JSON.parse(currentSave??localStorage.getItem('sonar-local-v141-coins')??localStorage.getItem('sonar-local-v14-coins')??localStorage.getItem("sonar-local-v132-coins")??localStorage.getItem('sonar-local-v131-coins')??localStorage.getItem('sonar-local-v13-coins'));
+  if(valid(data?.board)){board=data.board;smart=currentSave&&data.smart===4?4:3}
+}catch{saved=false}
+const milestones=Object.entries(CoinEngine.schedule);
+const giftText=([coins,extra])=>extra?extra+' 枚炸弹':coins+' 币';
+const validAmount=(x,max=9999)=>Number.isInteger(x)&&x>=0&&x<=max;
+function previousSinks(zone){
+  let n=0;
+  for(let j=1;j<zone;j++)n+=Sonar.preset(j).fleet.reduce((a,c)=>a+c,0);
+  return n;
+}
+function destroyed(x){
+  const left=Sonar.inspect(x).left;
+  return x.fleet.reduce((v,a,i)=>v+a-Math.max(left[i],0),0);
+}
+function makeBank(x,old={},carry=null){
+  const d=destroyed(x),known=validAmount(carry)?carry:previousSinks(x.zone)+d;
+  const k=Math.max(d,Math.min(80,known));
+  return {b:validAmount(old.b)?old.b:null,red:validAmount(old.red)?old.red:0,k,base:k-d,credit:k,
+    rate:validAmount(old.rate,999)?old.rate:5,auto:old.auto!==false,across:old.across!==false};
+}
+const savedBank=board.bank||{};
+board.bank=makeBank(board,savedBank,savedBank.k);
+if(validAmount(savedBank.base,80)&&Math.min(80,savedBank.base+destroyed(board))===board.bank.k)board.bank.base=savedBank.base;
+if(validAmount(savedBank.credit,80))board.bank.credit=Math.max(board.bank.k,savedBank.credit);
+function syncInputs(){
+  const {b,k,rate,auto,across}=board.bank;
+  $('stock').value=b??'';$('specialStock').value=board.bank.red;$('rate').value=rate;$('follow').checked=auto;
+  $('sunkAll').value=k;$('sunkAll').min=destroyed(board);$('across').checked=across;
+}
+function readInputs(){
+  const fields=[$('stock'),$('rate'),$('specialStock')];
+  const [b,rate,red]=fields.map(f=>f.value===''?null:f.valueAsNumber);
+  if(fields.some(f=>!f.validity.valid)||rate===null){
+    clearTimeout(timer);worker?.terminate();worker=null;result=null;paint();
+    $('cashResult').textContent='请填写非负整数，特殊弹和兑换值不可留空。';return;
+  }
+  board={...board,bank:{...board.bank,b,rate,red,auto:$('follow').checked,across:$('across').checked}};
+  save();compute();
+}
+for(const id of ['stock','specialStock','rate','follow','across'])$(id).oninput=readInputs;
+$('calibrate').onclick=()=>{
+  const n=$('sunkAll').valueAsNumber;
+  if(!$('sunkAll').reportValidity())return;
+  change({...board,bank:makeBank(board,board.bank,n)});
+  $('ledger').open=false;
+};
+function nextBank(cells,i){
+  const a={...board.bank};
+  const live=smart===4&&a.auto&&a.b!==null;
+  const fresh=i>=0&&!board.cells[i]&&cells[i]&&!Sonar.inspect(board).blocked.has(i);
+  if(live&&fresh){
+    if(a.b===0)toast('库存为 0，请核对剩余炸弹');
+    else a.b--;
+  }
+  a.k=Math.min(80,a.base+destroyed({...board,cells}));
+  if(a.k>a.credit){
+    for(let j=a.credit+1;j<=a.k;j++){
+      const gift=CoinEngine.schedule[j];
+      if(!gift)continue;
+      if(live&&gift[1])a.b+=gift[1];
+      toast(j+' 艘 · '+giftText(gift)+(gift[1]&&live?' 已计入库存':''));
+    }
+    a.credit=a.k;
+  }
+  return a;
+}
+function enterZone(z,advance){
+  const x={...Sonar.preset(z),diag:board.diag};
+  const left=Sonar.inspect(board).left.reduce((a,n)=>a+Math.max(0,n),0);
+  const carry=advance?Math.min(80,board.bank.k+left):null;
+  change({...x,bank:makeBank(x,board.bank,carry)});
+  $('ledger').open=false;
+  if(!advance||left)toast('已按海域推算进度，请核对库存和进度');
+}
+function updateLedger(){
+  const {k}=board.bank;
+  const upcoming=milestones.find(([j])=>+j>k);
+  $('meterText').textContent=k+' / 80';
+  $('meterBar').value=k;
+  $('bonus').textContent=upcoming?'再沉 '+(upcoming[0]-k)+' 艘得 '+giftText(upcoming[1]):'全部里程碑已达成';
+  $('prizes').replaceChildren();
+  for(const row of milestones){
+    const item=document.createElement('li');
+    const reached=+row[0]<=k;
+    item.className=reached?'earned':row===upcoming?'nearest':'';
+    item.textContent=(reached?'✓ ':row===upcoming?'→ ':'')+row[0]+' 艘 · '+giftText(row[1]);
+    $('prizes').append(item);
+  }
+}
+
+function renderCoins(){
+  document.querySelector('.rec').classList.toggle('income',smart===4);
+  $('cash').hidden=smart!==4;
+  if(smart!==4)return;
+  const box=$('cashResult'),{b,k,rate}=board.bank;
+  updateLedger();
+  const say=(head,tip)=>{box.replaceChildren();for(const [tag,s] of [['h3',head],['p',tip]]){
+    const a=document.createElement(tag);a.textContent=s;box.append(a);
+  }};
+  if(!result){say('正在推演…','比较继续搜索和保留炸弹的声呐币收益。');return}
+  if(result.error){say('请核对棋盘',result.error);if(result.sparse)retry();return}
+  if(result.done){say('本海域已完成','本区清区奖励 50 币。'+(b===null?'':'现在留弹可换 '+(b*rate+30*board.bank.red)+' 币。')+'点击下一海域继续评估。');return}
+  if(b===null){say('还剩几枚普通炸弹？','先标好棋盘，再填剩余枚数。将按预计获得的声呐币推荐停手时机和下一格。');return}
+  if(result.mixed)return showMixed(result.mixed);
+  if(!b){say('普通炸弹已用完','若又获得炸弹，更新库存即可重新评估。');return}
+  const a=result.coins,coin=n=>Math.abs(n)<1e-8?'0':Math.abs(n)<.005?'＜0.01':String(+n.toFixed(2));
+  const compare=a.net===0?'预计持平':(a.go?'预计多得 ':'继续少得 ')+coin(Math.abs(a.net))+' 币';
+  const choice=a.go?'继续 · '+Sonar.coord(a.i,board.n):'建议停手';
+  const boundary=a.first<0?'本海域未找到更高收益的继续方案':a.first===1?'当前局面有 1 枚就值得继续':'当前局面剩 '+(a.first-1)+' 枚或更少时停手';
+  const point=a.unstable?'估算波动较大，分界暂不稳定':(a.exactStop?'':'估算 · ')+boundary;
+  const caution=(!result.exact&&result.ess<500)?'有效样本偏少，请复算。':a.noise&&Math.abs(a.net)<=2*a.noise?'收益差接近采样误差，建议复算。':'';
+  const method=a.future?'跨海域估算':a.exact?'完整推演':result.exact?'策略估算':'抽样估算';
+  const why=a.go?'下一格命中率 '+percent(result.stats[a.i].p,result.exact,true):'若从 '+Sonar.coord(a.i,board.n)+' 继续';
+  const tooFew=b<Math.max(1,Sonar.inspect(board).left.findIndex(v=>v>0)+2-board.cells.filter(v=>v===2).length);
+  const prob=tooFew?'0%':a.prob<=1e-10&&!result.exact?'样本未见':percent(Math.min(1,a.prob),result.exact,true);
+  box.innerHTML='<div class="verdict '+(a.go?'gain':'hold')+'"><h3>'+choice+'</h3><b>'+compare+'</b></div>'+
+    '<p class="limit">'+point+'</p>'+
+    '<div class="pair"><div>现在停手<strong>'+coin(a.keep)+' 币</strong></div><div>继续预计 · 含余弹<strong>'+coin(a.play)+' 币</strong></div></div>'+
+    '<p>'+why+'　·　再沉至少一艘 '+prob+'</p>'+
+    '<p>'+method+'　·　还需命中 '+a.missing+' 格清区　·　'+result.total.toLocaleString()+(result.exact?' 种布局':' 次采样')+'</p>';
+  if(caution){const p=document.createElement('p');p.className='hold';p.textContent=caution;box.append(p)}
+  if(!result.exact)retry();
+  function retry(){
+    const btn=document.createElement('button');btn.textContent='增加样本复算';
+    btn.onclick=()=>compute(48000);box.append(btn);
+  }
+}
+
+let volley=null;
+function showMixed(m){
+  const box=$('cashResult');
+  const money=v=>String(+v.toFixed(2));
+  const pos=t=>Sonar.coord(t.i,board.n);
+  const stop=m.action==='stop',special=m.action==='special',chosen=m[m.action];
+  const labels={normal:'普通弹',special:'特殊弹',stop:'立即停手'};
+  const title=stop?'建议停手':labels[m.action]+' · '+pos(chosen);
+  const best=Math.max(m.normal?.gain??-Infinity,m.special.gain);
+  const diff=stop?(best<-.005?'继续少得 '+money(-best)+' 币':'持平优先留弹'):'比停手多 '+money(m.gain)+' 币';
+  const values=[0,m.special.gain];if(m.normal)values.push(m.normal.gain);
+  values.sort((a,b)=>b-a);
+  const gap=values[0]-values[1];
+  const line=(key,t)=>{
+    const active=m.action===key,cls=active?' on '+key:'';
+    const value=key==='stop'?money(m.keep):t?money(t.total):'无库存';
+    const label=key==='stop'?'现在停手':labels[key]+(t?' '+pos(t):'');
+    return '<div class="option'+cls+'"><span>'+label+'</span><strong>'+value+'</strong></div>';
+  };
+  const note=stop?'留存两种余弹，活动结束时兑换。':special?
+    '首选格 '+pos(chosen)+'，含随机落点预计命中 '+money(chosen.hit)+' 格。':
+    '首选格命中率 '+percent(result.stats[chosen.i].p,result.exact,true)+'，保留特殊弹供后续使用或兑换。';
+  const first=m.first>1?'特殊弹数量不变，普通弹剩 '+(m.first-1)+' 枚或更少时倾向停手。':
+    m.first===1?'同一局面若普通弹用完，建议留存特殊弹。':
+    m.first===0&&board.bank.b>0?'同一局面即使没有普通弹，仍可考虑特殊弹。':'';
+  box.innerHTML='<div class="verdict '+(stop?'hold':special?'coral':'gain')+'"><h3>'+title+'</h3><b>'+diff+'</b></div>'+
+    '<p class="limit">'+note+'</p><div class="choices">'+line('normal',m.normal)+line('special',m.special)+line('stop')+'</div>'+
+    '<p>预计新增声呐币，含余弹兑换 · '+(m.future?'跨海域估算':'本区估算')+'</p>'+
+    (first?'<p>'+first+'</p>':'')+
+    (gap<3?'<p class="hold">前两项相差不足 3 币，估算可能改变排序。</p>':'')+
+    (result.ess<300&&!result.exact?'<p class="hold">有效布局样本较少，请复算。</p>':'')+
+    '<div class="mixActions"><button id="beginRed">录入一次特殊弹</button><button id="refine">'+(m.fine?'已增加采样':'增加采样复算')+'</button></div>';
+  $('beginRed').onclick=startVolley;
+  $('refine').disabled=m.fine;$('refine').onclick=()=>compute(48000);
+}
+function startVolley(){
+  if(volley||!board.bank.red||board.bank.b===null||!result?.mixed)return;
+  const blocked=Sonar.inspect(board).blocked;
+  const limit=Math.min(6,board.cells.filter((v,i)=>!v&&!blocked.has(i)).length);
+  volley={base:board,tool,marks:new Map(),blocked,limit,disabled:[]};
+  for(const el of document.querySelectorAll('#modes button,#cash input,#calibrate,#zone,#next,#config,#reset,#undo')){
+    if(!el.disabled){el.disabled=true;volley.disabled.push(el)}
+  }
+  $('ledger').open=false;
+  clearTimeout(timer);worker?.terminate();worker=null;result=null;
+  document.body.classList.add('recording');
+  selectTool(1);drawVolley();
+  $('volley').scrollIntoView({block:'nearest'});
+}
+function drawVolley(){
+  const {base,marks,limit}=volley;
+  const cells=base.cells.slice();
+  for(const [i,t] of marks)cells[i]=t;
+  for(const [i,t] of marks)if(t===3)for(const j of Sonar.group(cells,base.n,i,[2,3]))cells[j]=3;
+  board={...base,cells};
+  paint();
+  for(const i of marks.keys())$('grid').querySelector('[data-i="'+i+'"]').classList.add('markedNow');
+  $('volleyCount').textContent=marks.size+' / '+limit+' 格';
+  $('commitRed').disabled=!Array.from(marks.values()).some(v=>v===2||v===3);
+  $('commitRed').textContent=base.bank.auto?'完成 · 扣 1 特殊弹':'完成 · 手动记账';
+  $('volleyNote').textContent='用下方工具标记本次落点，至少有一格命中或击沉。每艘最后一格选击沉，周围自动翻开的水格不用标。';
+}
+function markVolley(i){
+  const {base,blocked,marks,limit}=volley;
+  if(base.cells[i]||blocked.has(i)){toast('请标记本次新翻开的格子');return}
+  if(!tool)marks.delete(i);
+  else{
+    if(!marks.has(i)&&marks.size>=limit){toast('已达上限，可先清除错标');return}
+    marks.set(i,tool);
+  }
+  drawVolley();
+}
+function endVolley(commit){
+  if(!volley)return;
+  const {base,marks,disabled,tool:oldTool}=volley;
+  const cells=board.cells;
+  if(commit){
+    const check=Sonar.inspect(board);
+    if(check.error){$('volleyNote').textContent=check.error;return}
+    if(![...marks.values()].some(t=>t>=2))return;
+    const feasible=createPosterior(Sonar).solve(board,{limit:4000,samples:3000});
+    if(feasible.error&&!feasible.sparse){$('volleyNote').textContent=feasible.error;return}
+  }
+  board=base;volley=null;document.body.classList.remove('recording');
+  for(const el of disabled)el.disabled=false;
+  selectTool(oldTool);
+  if(!commit){refresh();return}
+  const bank=nextBank(cells,-1);
+  if(bank.auto)bank.red--;
+  change({...board,cells,bank});
+}
+$('cancelRed').onclick=()=>endVolley(false);
+$('commitRed').onclick=()=>endVolley(true);
+
+function save(){
+  try{localStorage.setItem(key,JSON.stringify({board,smart}));saved=true}catch{saved=false}
+  $('foot').textContent=saved?'进度已保存在本机浏览器　·　按 1 – 4 切换标记工具':'浏览器未允许本地存储，关闭页面后进度将丢失';
+}
+function toast(t){
+  $('notice').textContent=t;$('notice').classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('notice').classList.remove('show'),2600);
+}
+function change(next){
+  if(next.bank===board.bank)next={...next,bank:{...board.bank,k:Math.min(80,board.bank.base+destroyed(next))}};
+  if(JSON.stringify(board)===JSON.stringify(next))return;
+  stack.push(board);
+  if(stack.length>100)stack.shift();
+  board=next;refresh();
+}
+function mark(i){
+  if(volley)return markVolley(i);
+  const cells=board.cells.slice();
+  if(tool===3) for(const j of Sonar.group(cells,board.n,i,[2,3])) cells[j]=3;
+  else cells[i]=tool;
+  change({...board,cells,bank:nextBank(cells,i)});
+}
+function selectTool(v){
+  tool=v;
+  for(const b of $('tools').children) b.setAttribute('aria-pressed',b.value==v);
+  $('tip').textContent=['点击格子清除标记，自动排除格请修改相邻的已击沉潜艇','点击棋盘标记未命中，概率将自动更新','点击棋盘标记命中，最后一格请用「击沉」','点击最后一格，相连的命中格会一起标记为已击沉'][v];
+}
+for(const i of [1,2,3,0]){
+  const b=document.createElement('button');b.value=i;b.className='state'+i;
+  b.innerHTML=icon(symbols[i])+['清除','未命中','命中','击沉'][i];
+  b.onclick=()=>selectTool(i);$('tools').append(b);
+}
+function percent(p,exact,detail=false){
+  const k=detail?1:0, cap=detail ? 0.1 : 1;
+  if(p<cap/100&&(!exact||p>0))return '＜'+cap+'%';
+  if(p>1-cap/100&&(!exact||p<1))return '＞'+(100-cap)+'%';
+  return (p*100).toFixed(k)+'%';
+}
+function paint(){
+  const {n,cells}=board,{blocked}=Sonar.inspect(board);
+  const ranked=(result?.order||[]).map(i=>result.stats[i]), best=ranked[0];
+  displayMethod(result,smart);
+  const max=ranked.reduce((a,s)=>Math.max(a,s.p),0);
+  const probs=ranked.map(s=>s.p).sort((a,b)=>a-b);
+  const low=probs[0]||0, high=probs[Math.floor(probs.length*.92)]||max;
+  const grid=$('grid');
+  if(grid.dataset.n!=n){
+    grid.dataset.n=n;grid.style.setProperty('--n',n);grid.replaceChildren(document.createElement('span'));
+    for(let i=1;i<=n;i++){const col=document.createElement('span');col.textContent=i;grid.append(col)}
+    for(let i=0;i<n*n;i++){
+      if(i%n===0){const row=document.createElement('span');row.textContent=String.fromCharCode(65+i/n);grid.append(row)}
+      const b=document.createElement('button');b.dataset.i=i;b.onclick=()=>mark(i);grid.append(b);
+    }
+  }
+  for(const b of grid.querySelectorAll('button')){
+    const i=Number(b.dataset.i),v=cells[i],p=result?.stats?.[i].p;
+    const excluded=blocked.has(i)||(!v&&result?.exact&&p===0);
+    b.className='tile state'+v+(excluded?' excluded':'')+(i===best?.i?' recommended':'');
+    b.style.removeProperty('background-color');
+    let info=names[v];
+    if(v) b.innerHTML=icon(symbols[v]);
+    else if(excluded){b.textContent='';info='已排除'}
+    else if(p!==undefined){
+      const strength=Math.min(1,Math.max(0,(p-low)/(high-low||1)));
+      const t=high===low?(p?0.55:0):.75*strength+.25*p/max;
+      const color=[20-10*t,51+87*t,76+73*t].map(Math.round);
+      b.style.backgroundColor='rgb('+color.join(',')+')';
+      b.textContent=percent(p,result.exact);
+      info=(result.exact?'':'约 ')+percent(p,result.exact,true);
+    }else b.textContent='·';
+    b.title=Sonar.coord(i,n)+' '+info;
+    b.setAttribute('aria-label',b.title);
+  }
+  for(const b of $('modes').children)b.setAttribute('aria-pressed',Number(b.dataset.mode)===+smart);
+  const redAim=smart===4&&result?.mixed?.action==='special';
+  grid.classList.toggle('redAim',redAim);
+  document.querySelector('.legend').classList.toggle('redAimLegend',redAim);
+  renderCoins();
+  $('rank').replaceChildren();
+  if(smart===4)return;
+  if(best){
+    const label=s=>percent(s.p,result.exact,true);
+    $('best').innerHTML='<strong>'+Sonar.coord(best.i,n)+'</strong><div><span>'+label(best)+'</span> 命中率</div>';
+    $('rank').innerHTML='<div class="rankhead"><span>推荐顺序</span><span>命中概率</span></div>';
+    ranked.slice(0,3).forEach((s,j)=>{
+      const line=document.createElement('button');
+      line.className='candidate';
+      line.innerHTML='<b>0'+(j+1)+'</b><strong>'+Sonar.coord(s.i,n)+'</strong><i><u style="width:'+s.p*100+'%"></u></i><span>'+label(s)+'</span>';
+      line.title='定位 '+Sonar.coord(s.i,n)+(s.misses===undefined?'':' · 推演剩余点空 '+s.misses.toFixed(2)+' 次');
+      line.onclick=()=>{
+        const cell=grid.querySelector('[data-i="'+s.i+'"]');
+        cell.focus({preventScroll:true});cell.scrollIntoView({block:'nearest',behavior:'smooth'});
+        cell.animate([{outline:'3px solid #fff'},{outline:'3px solid transparent'}],{duration:550,iterations:2});
+      };
+      $('rank').append(line);
+    });
+    const quality=result.exact?'精确枚举 · '+result.total.toLocaleString()+' 种布局':'采样估计 · '+result.total.toLocaleString()+' 次成功采样';
+    $('model').innerHTML=icon('calc')+quality+(result.ess<300&&!result.exact?' · 样本偏少':'');
+    $('model').title=result.exact?'假设合法布局等可能':'加权有效样本量 '+result.ess;
+  } else {
+    $('best').innerHTML='<strong class="msg">'+(!result?'计算中…':result.done?'海域已完成':'请核对棋盘')+'</strong>';
+    $('rank').textContent=result?.error||(result?.done?'全部潜艇已击沉，可以前往下一海域。':'正在分析可行布局');
+    $('model').textContent=result?.error?'可撤销上一步或修改配置':'';
+    if(result?.sparse){
+      const retry=document.createElement('button');retry.textContent='增加采样重试';
+      retry.onclick=()=>compute(150000);$('model').replaceChildren(retry);
+    }
+  }
+}
+function ship(length){
+  const w=22+length*13;
+  return '<svg viewBox="0 0 100 32" aria-hidden="true"><g fill="currentColor"><rect x="5" y="12" width="'+w+'" height="14" rx="7"/><path d="M22 13l3-7h12l3 7M31 7V2h-5v2h3v3M'+(w+2)+' 18l10-7v16Z"/></g><g fill="#102637">'+[15,21,27].map(x=>'<circle cx="'+x+'" cy="18" r="1.5"/>').join('')+'</g></svg>';
+}
+function refresh(){
+  syncInputs();
+  $('zone').value=board.zone;$('dim').textContent=board.n+' × '+board.n;
+  $('undo').disabled=!stack.length;
+  const {left}=Sonar.inspect(board),sum=left.reduce((s,v)=>s+Math.max(v,0),0);
+  $('remaining').textContent=sum+' 艘';
+  $('boats').innerHTML=left.map((v,i)=>'<div class="boat '+(v<=0?'empty':'')+'">'+ship(i+2)+'<span>'+(i+2)+' 格</span><strong>× '+Math.max(v,0)+'</strong></div>').join('');
+  $('progress').textContent='已击沉 '+(board.fleet.reduce((s,v)=>s+v,0)-sum)+' 艘';
+  $('next').firstChild.textContent=board.zone===11?'再来一局 ':'下一海域 ';
+  save();compute();
+}
+let url;
+try {
+  // A blob worker keeps file:// usable without a local server.
+  const source=[createSonar,createPosterior,createSearch,createRollout,createDeep,createBellman,createDecision,createScenarios,createCoins,createMixed,calculate].map(fn=>fn.toString()).join('\n')+'\nconst Sonar=createSonar(),DeepEngine=createDecision(Sonar,createPosterior,createSearch,createBellman,createRollout,createDeep),CoinEngine=createCoins(Sonar,createPosterior,createScenarios),Mixed=createMixed(Sonar,createPosterior,CoinEngine.schedule);onmessage=e=>postMessage(calculate(e.data.board,e.data.options))';
+  url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+}catch{}
+function compute(samples=16000){
+  clearTimeout(timer);worker?.terminate();result=null;paint();
+  timer=setTimeout(()=>{
+    const options={samples,mode:smart};
+    const fallback=()=>{result=calculate(board,options);paint()};
+    try {
+      if(!url)return fallback();
+      const task=worker=new Worker(url);
+      task.onmessage=e=>{if(worker===task){result=e.data;paint()}task.terminate()};
+      task.onerror=()=>{if(worker===task)fallback();task.terminate()};
+      task.postMessage({board,options});
+    }catch{fallback()}
+  },smart===4?125:45);
+}
+for(let z=1;z<=11;z++)$('zone').add(new Option('第 '+z+(z===11?'+':'')+' 海域',z));
+$('zone').onchange=e=>enterZone(+e.target.value,false);
+$('next').onclick=()=>enterZone(Math.min(11,board.zone+1),true);
+$('undo').onclick=()=>{if(stack.length){board=stack.pop();refresh()}};
+$('reset').onclick=()=>{change({...board,cells:board.cells.map(()=>0)});toast('棋盘已重置，可撤销')};
+for(const b of $('modes').children)b.onclick=()=>{smart=Number(b.dataset.mode);syncInputs();save();compute()};
+$('help').onclick=()=>$('guide').showModal();
+for(let n=3;n<=10;n++)$('side').add(new Option(n+' × '+n,n));
+$('counts').innerHTML=[2,3,4,5].map(n=>'<label>'+n+' 格艇<input type="number" min="0" max="9" required></label>').join('');
+const fields=[...$('counts').querySelectorAll('input')];
+function fillForm(b){
+  $('side').value=b.n;$('diag').checked=b.diag;
+  fields.forEach((e,i)=>e.value=b.fleet[i]);$('side').onchange();
+}
+$('side').onchange=()=>$('warning').textContent=+$('side').value!==board.n?'改变尺寸会清空本局标记，可撤销。':'';
+$('config').onclick=()=>{fillForm(board);$('settings').showModal()};
+$('defaults').onclick=()=>fillForm(Sonar.preset(board.zone));
+$('cfg').onsubmit=e=>{
+  e.preventDefault();
+  const n=+$('side').value,fleet=fields.map(f=>+f.value);
+  if(!fleet.some(Boolean)||fleet.some((v,i)=>v&&i+2>n)||fleet.reduce((s,v,i)=>s+v*(i+2),0)>n*n){
+    $('warning').textContent='请检查潜艇长度和总格数，至少需要一艘潜艇。';return;
+  }
+  $('settings').close();
+  change({...board,n,fleet,diag:$('diag').checked,cells:n===board.n?board.cells:Array(n*n).fill(0)});
+};
+document.addEventListener('keydown',e=>{
+  if(volley&&e.key==='Escape'&&!document.querySelector('dialog[open]')){endVolley(false);return}
+  if(document.querySelector('dialog[open]')||['SELECT','INPUT'].includes(e.target.tagName))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click()}
+  else if(!e.ctrlKey&&!e.metaKey&&/^[1-4]$/.test(e.key))selectTool(+e.key%4);
+});
+selectTool(tool);refresh();
+</script>
+</body>
+</html>
