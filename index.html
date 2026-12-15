@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>声呐巡逻 · 辅助计算器 V1.4.2 测试版</title>
+<title>声呐巡逻 · 辅助计算器 V1.5</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--mint:#56e8c2;--muted:#96adbf;--line:#233e53;--panel:#102335;--yellow:#ffda74;--orange:#ffa56b}
 body{margin:0;background:radial-gradient(ellipse at 30% 18%,#0c283b,transparent 64%),#081521;color:#e7f3ff;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;min-height:100vh}
@@ -302,11 +302,116 @@ aside{grid-template-rows:auto 1fr}
 #modes [data-mode="3"][aria-pressed=true]{box-shadow:inset 0 0 0 1px #358776;font-weight:650}
 #modes [data-mode="4"][aria-pressed=true] span{background:#644d2a;color:#ffe3aa}
 @media(max-width:380px){#modes button{font-size:13px;gap:4px}#modes button span{font-size:10px;padding:1px 4px}}
+/* V1.4.3: diagonal, game-aligned geometry. Logical indices stay row-major. */
+.boardView{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:13px}
+.boardView p{font-size:12px;color:#a9cad7}
+#boardView{color:#c6f8ff;background:#153945;border-color:#356571;padding:6px 10px;min-height:34px}
+#scanEvent{display:flex;align-items:center;gap:9px;min-height:34px;margin:8px 0 3px;padding:5px 10px;border-radius:8px;background:#0b2534;color:#a8cad6;font-size:12px;border:1px solid #254858}
+#scanEvent[data-tone="hit"]{background:#3e3230;color:#ffe0ae;border-color:#926743}
+#scanEvent[data-tone="sunk"]{background:#153d40;color:#baf9e7;border-color:#448e80}
+#scanEvent:before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.sonar-frame{margin:8px 0 0}
+.sonar-frame.isometric{border-radius:15px;border:1px solid #285c6a;overflow:hidden;background:
+ radial-gradient(ellipse at 72% 13%,#2fd4c33b 0%,transparent 46%),
+ repeating-linear-gradient(151deg,#55bfd111 0%,transparent 3%,transparent 8%,#1936491c 10%),
+ radial-gradient(ellipse at 70% 50%,#14576a 0%,#0c3c53 52%,#0b293e 100%);padding:12px 7px 14px}
+#grid.iso{position:relative;display:block;aspect-ratio:1.64;max-width:600px;margin:0 auto;overflow:visible}
+#grid.iso>span{display:none}
+#grid.iso .tile{display:flex;align-items:center;justify-content:center;gap:0;position:absolute;left:var(--iso-x);top:var(--iso-y);
+ transform:translate(-50%,-50%);width:calc(99% / var(--n));height:calc(99% / var(--n));aspect-ratio:auto;
+ border:none!important;border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#89bacd!important;
+ color:#e5fbff;box-shadow:none;isolation:isolate;overflow:hidden;font-size:clamp(9px,calc(25cqw / var(--n)),18px);touch-action:manipulation}
+#grid.iso .tile:before{position:absolute;inset:2px;z-index:-1;content:"";clip-path:inherit;
+ background:linear-gradient(155deg,#477f96,var(--tile-ink,#31647d))}
+#grid.iso .tile[data-prob]:before{background:linear-gradient(155deg,#59aab3,var(--tile-ink,#326d82))}
+#grid.iso .tile:hover,#grid.iso .tile:focus-visible{background:#fff!important;filter:brightness(1.22);z-index:2}
+#grid.iso .tile.recommended{background:#c0fff0!important;color:#073633}
+#grid.iso .tile.recommended:before{background:linear-gradient(155deg,#e4fff0,#7ce3ad)}
+#grid.iso.redAim .tile.recommended{background:#fff0e8!important;color:#411b19!important}
+#grid.iso.redAim .tile.recommended:before{background:linear-gradient(155deg,#ffd4aa,#fda17d)}
+#grid.iso .tile.excluded,#grid.iso .tile.state1,#grid.iso .tile.state3{background:#548496!important}
+#grid.iso .tile.excluded:before,#grid.iso .tile.state1:before,#grid.iso .tile.state3:before{background:#123a507e}
+#grid.iso .tile.state1{color:#b1cfda}
+#grid.iso .tile.state2{background:#ffcf9b!important;color:#ffe5bd}
+#grid.iso .tile.state2:before{background:radial-gradient(ellipse,#c77045 0%,#643b3c 67%)}
+#grid.iso .tile.state3{color:#c5f8ef}
+#grid.iso .tile.markedNow{background:#ffb99d!important}
+#grid.iso .tile .cell-readout{position:relative;top:-6%;pointer-events:none}
+#grid.iso .tile .icon{width:29%;height:38%;position:relative;top:-5%;pointer-events:none}
+#grid.iso .tile .wreck-mark{width:43%;height:50%;position:relative;top:-5%;pointer-events:none}
+#grid.iso .tile.with-vessel .wreck-mark{visibility:hidden}
+#grid.iso .vessel-layer{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3}
+@media(max-width:450px){.sonar-frame.isometric{padding:8px 3px 10px}.boardView p{font-size:11px}#grid.iso .tile:before{inset:1.35px}}
+@media(max-width:540px){main.wrap>.board{order:-2}.deep-choice small{display:inline}}
+
+/* Outside the diamond, row/column labels track the unchanged logical grid. */
+.sonar-frame.isometric{padding:22px 20px 24px}
+#grid.iso{--axis-out-x:8px;--axis-out-y:8px}
+#grid.iso .axis-layer{position:absolute;inset:0;z-index:4;pointer-events:none}
+#grid.iso .axis-label{
+  position:absolute;left:var(--axis-x);top:var(--axis-y);
+  transform:translate(calc(-50% + var(--axis-dx)),calc(-50% + var(--axis-dy)));
+  font:750 clamp(10px,2.15cqw,13px)/1 system-ui,"Segoe UI",sans-serif;
+  min-width:1ch;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;
+  color:#c5eff8;text-shadow:0 1px 2px #071923,0 0 5px #071923;
+}
+#grid.iso .axis-label[data-axis="row"]{color:#ffdfa4}
+#grid.iso .tile.state0:not(.excluded):not(.recommended){background:#a9dce5!important}
+#grid.iso .tile:before{
+  width:auto;height:auto;border-radius:0;
+  background:linear-gradient(155deg,#4d8297,#2e5c78);
+}
+#grid.iso .tile[data-prob]:not(.recommended):before{
+  background:linear-gradient(155deg,#458093,color-mix(in srgb,var(--tile-ink,#31647d) 78%,#367185));
+}
+#grid.iso .tile.excluded:not(.markedNow){background:#4e6074!important}
+#grid.iso .tile.excluded:before{
+  background:repeating-linear-gradient(135deg,#10202f 0 3px,#33465b 3px 4.25px,#10202f 4.25px 6.5px);
+}
+#grid.iso .tile.state1:before{background:#132d42}
+#grid.iso .tile.state1{color:#a4bfd0}
+#grid.iso .tile .cell-readout{top:0;text-shadow:0 1px 2px #071923,0 0 3px #071923}
+#grid.iso .tile.recommended .cell-readout{text-shadow:none}
+#grid.iso .tile:hover,#grid.iso .tile:focus-visible{outline:none;filter:brightness(1.23) drop-shadow(0 0 2px #eefcff)}
+#grid.iso .tile:focus-visible:before{box-shadow:inset 0 0 0 2px #fff9}
+#grid.iso .tile.markedNow{background:#ffb99d!important}
+.isometric+.legend .slash{
+  border-color:#4e6074;
+  background:repeating-linear-gradient(135deg,#10202f 0 3px,#33465b 3px 4.25px,#10202f 4.25px 6.5px);
+}
+.isometric+.legend b{background:linear-gradient(90deg,#2f5f7b,#159ba8)}
+@media(max-width:450px){
+  .sonar-frame.isometric{padding:19px 15px 21px}
+  #grid.iso{--axis-out-x:6px;--axis-out-y:7px}
+  #grid.iso .axis-label{font-size:clamp(9px,3.1cqw,11px)}
+}
+@media(max-width:345px){
+  .sonar-frame.isometric{padding-inline:14px}
+  #grid.iso .axis-label{font-size:9px}
+}
+@media(max-width:450px){
+  #grid.iso:is([data-n="9"],[data-n="10"]) .tile.state0:not(.excluded):not(.recommended){background:#84bac8!important}
+  #grid.iso:is([data-n="9"],[data-n="10"]) .tile .cell-readout{
+    font-size:clamp(7.5px,calc(29cqw / var(--n)),10px);
+    text-shadow:0 1px 1px #0b2434;
+  }
+  #grid.iso:is([data-n="9"],[data-n="10"]) .tile.recommended .cell-readout{font-size:9px;text-shadow:none}
+}
+
+/* Keep the version independently visible from the optional header subtitle. */
+.brand .version-badge{
+  display:inline-flex;align-items:center;flex:none;padding:3px 7px;
+  border:1px solid #397075;border-radius:6px;background:#163a42;
+  color:#bafaf0;font:750 12px/1.15 system-ui,sans-serif;white-space:nowrap;
+  font-variant-numeric:tabular-nums;letter-spacing:.01em;
+}
+.brand h1{white-space:nowrap}
+@media(max-width:480px){.brand .version-badge{padding:3px 6px;font-size:11px}}
 </style>
 </head>
 <body>
 <header><div class="wrap top">
-  <div class="brand"><svg viewBox="0 0 44 44" width="42" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="22" cy="22" r="19"/><circle cx="22" cy="22" r="12" opacity=".62"/><path d="M22 22L36 8M22 3v4m0 30v4M3 22h4m30 0h4"/><path fill="currentColor" opacity=".35" d="M22 22V4Q31 4 35 9Z"/></g><circle cx="22" cy="22" r="3.6" fill="currentColor"/><circle cx="13" cy="15" r="2" fill="currentColor"/></svg><h1>声呐巡逻</h1><span>辅助计算器　V1.4.2 测试版</span></div>
+  <div class="brand"><svg viewBox="0 0 44 44" width="42" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="22" cy="22" r="19"/><circle cx="22" cy="22" r="12" opacity=".62"/><path d="M22 22L36 8M22 3v4m0 30v4M3 22h4m30 0h4"/><path fill="currentColor" opacity=".35" d="M22 22V4Q31 4 35 9Z"/></g><circle cx="22" cy="22" r="3.6" fill="currentColor"/><circle cx="13" cy="15" r="2" fill="currentColor"/></svg><h1>声呐巡逻</h1><span class="version-badge" aria-label="版本 V1.5" title="V1.5 候选版">V1.5</span><span>辅助计算器</span></div>
   <div class="actions"><small id="offline"><i></i>本地运行</small><button id="help" class="accent" data-icon="help">使用说明</button></div>
 </div></header>
 <main class="wrap">
@@ -317,7 +422,7 @@ aside{grid-template-rows:auto 1fr}
   </div>
   <div id="volley"><div class="row"><b>录入一次特殊弹</b><strong id="volleyCount"></strong></div>
     <p id="volleyNote" role="status"></p><div class="row"><button id="cancelRed">取消</button><button id="commitRed">完成</button></div></div>
-  <div id="grid" aria-label="海域概率图"></div>
+  <div class="boardView"><p id="boardViewHint"></p><button type="button" id="boardView" aria-label="切换斜视或方格视图"></button></div><div id="scanEvent" role="status" aria-live="polite"></div><div id="boardFrame" class="sonar-frame"><div id="grid" aria-label="海域概率图"></div></div>
   <div class="legend"><div class="row"><span>低</span><b></b>高</div><span><i class="swatch"></i>推荐位置</span><span><i class="slash"></i>已排除</span></div>
   <div class="tools" id="tools" aria-label="标记方式"></div>
   <div id="tip"></div>
@@ -381,9 +486,9 @@ aside{grid-template-rows:auto 1fr}
   </form>
 </dialog>
 <dialog id="guide">
-  <div class="row"><h2>使用说明 · V1.4.2 测试版</h2><button class="bare close" data-icon="close" aria-label="关闭"></button></div>
+  <div class="row"><h2>使用说明 · V1.5</h2><button class="bare close" data-icon="close" aria-label="关闭"></button></div>
   <p>默认推荐「深度推演」，目标是减少通关所需的普通炸弹。「留弹换币」仍在开发中，可手动切换体验。新版会记住上次手动选择的策略。</p>
-  <h3>01　选择海域</h3><p>从棋盘左上角选择海域。对照游戏核对潜艇总数，点击「配置」可改尺寸、数量和斜角规则。字母表示行，数字表示列。切换海域或重置后可撤销。</p>
+  <h3>01　选择海域</h3><p>默认斜视：最上方是 A1，向右下列号变大，向左下行号变大。切回方格不会改变坐标、库存或标记。沿外边的字母和数字定位。蓝色格可继续探索，深色斜纹格已排除，带叉的深蓝格是打空。暖色碎片表示命中，整条银色潜艇表示已击沉。</p><p>从棋盘左上角选择海域。对照游戏核对潜艇总数，点击「配置」可改尺寸、数量和斜角规则。字母表示行，数字表示列。切换海域或重置后可撤销。</p>
   <h3>02　记录游戏结果</h3><p>先选择标记工具，再点棋盘。最后一格命中时，改用「击沉」点该格，系统会连同相邻命中格一起标记。也可逐格补齐。周围斜纹格自动排除。用「清除」或 Ctrl+Z 纠正错误。</p>
   <h3>03　深度推演 · 主推</h3>
 <p>深度推演以减少通关消耗为目标，不计炸弹库存和兑换收益。布局较多时先选命中概率最高的格子。能够列出全部布局时，再根据数量决定是否比较多条后续路径。最多保留 2,048 种布局，边长不超过 6 时为 12,000 种。</p>
@@ -1778,7 +1883,7 @@ const icon=k=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d=
 document.querySelectorAll('[data-icon]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.icon)));
 document.querySelectorAll('.close').forEach(e=>e.onclick=()=>e.closest('dialog').close());
 const names=['未探索','未命中','命中','已击沉'], symbols=['erase','miss','hit','sunk'];
-const key='sonar-local-v142-coins';
+const key='sonar-local-v15-coins';
 let board=Sonar.preset(1), smart=3, tool=1, result=null, stack=[], saved=true, worker, timer, toastTimer;
 function valid(b){
   return b && Number.isInteger(b.zone)&&b.zone>=1&&b.zone<=11&&Number.isInteger(b.n)&&b.n>=3&&b.n<=10&&
@@ -1787,8 +1892,10 @@ function valid(b){
 }
 try{
   const currentSave=localStorage.getItem(key);
-  const data=JSON.parse(currentSave??localStorage.getItem('sonar-local-v141-coins')??localStorage.getItem('sonar-local-v14-coins')??localStorage.getItem("sonar-local-v132-coins")??localStorage.getItem('sonar-local-v131-coins')??localStorage.getItem('sonar-local-v13-coins'));
-  if(valid(data?.board)){board=data.board;smart=currentSave&&data.smart===4?4:3}
+  const previous143=localStorage.getItem('sonar-local-v143-coins');
+  const previous142=localStorage.getItem('sonar-local-v142-coins');
+  const data=JSON.parse(currentSave??previous143??previous142??localStorage.getItem('sonar-local-v141-coins')??localStorage.getItem('sonar-local-v14-coins')??localStorage.getItem("sonar-local-v132-coins")??localStorage.getItem('sonar-local-v131-coins')??localStorage.getItem('sonar-local-v13-coins'));
+  if(valid(data?.board)){board=data.board;smart=(currentSave||previous143||previous142)&&data.smart===4?4:3}
 }catch{saved=false}
 const milestones=Object.entries(CoinEngine.schedule);
 const giftText=([coins,extra])=>extra?extra+' 枚炸弹':coins+' 币';
@@ -2023,6 +2130,7 @@ function change(next){
   if(JSON.stringify(board)===JSON.stringify(next))return;
   stack.push(board);
   if(stack.length>100)stack.shift();
+  showReveals(board,next);
   board=next;refresh();
 }
 function mark(i){
@@ -2048,6 +2156,106 @@ function percent(p,exact,detail=false){
   if(p>1-cap/100&&(!exact||p<1))return '＞'+(100-cap)+'%';
   return (p*100).toFixed(k)+'%';
 }
+const visibleBoardKey='sonar-board-view-v143';
+let isoView=true;
+try{isoView=localStorage.getItem(visibleBoardKey)!=='square'}catch{}
+const scanIdle='按下方工具录入，与游戏棋盘位置一一对应。';
+const tileArt={
+  hit:'<svg class="wreck-mark" viewBox="0 0 64 40" aria-hidden="true"><ellipse cx="33" cy="30" rx="23" ry="7" fill="#f9e8d6" opacity=".27"/><path d="M12 27l8-4 3-9 8 6 7-12 8 8 8 12-9 5-24 2z" fill="#cdd8dc" stroke="#f1eee4" stroke-width="1.6"/><path d="M24 32l2-11 6 3 6-12 4 8-6 9 10 3m5-8 2 3-8 5" fill="none" stroke="#778a95" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="#ffe1a0"/><circle cx="50" cy="8" r="2.5" fill="#ffb77a"/></svg>',
+  sunk:'<svg class="wreck-mark" viewBox="0 0 64 40" aria-hidden="true"><ellipse cx="32" cy="23" rx="24" ry="12" fill="#dab489" stroke="#fbf3df" stroke-width="2"/><circle cx="23" cy="22" r="4" fill="#124451"/><circle cx="35" cy="22" r="4" fill="#124451"/></svg>'
+};
+function updateViewControl(){
+  $('boardFrame').classList.toggle('isometric',isoView);
+  $('grid').classList.toggle('iso',isoView);
+  $('boardView').textContent=isoView?'切换方格':'切换斜视';
+  $('boardView').setAttribute('aria-pressed',String(isoView));
+  $('boardViewHint').textContent=isoView?'斜视 · 两侧找行字母，另两侧找列号':'方格 · 先选标记工具，再点格子';
+}
+function scanFeedback(kind,text){
+  $('scanEvent').dataset.tone=kind;
+  $('scanEvent').textContent=text;
+}
+function showReveals(before,after){
+  if(before.n!==after.n||before.zone!==after.zone){scanFeedback('',scanIdle);return}
+  const flips=after.cells.flatMap((v,i)=>v===before.cells[i]?[]:[i]);
+  if(!flips.length)return;
+  const found=flips.filter(i=>after.cells[i]===3),hits=flips.filter(i=>after.cells[i]===2);
+  if(found.length){
+    const distinct=new Set(found.map(i=>Sonar.group(after.cells,after.n,i,[3])[0]));
+    scanFeedback('sunk','已击沉 '+distinct.size+' 艘潜艇 · '+found.map(i=>Sonar.coord(i,after.n)).join('、'));
+  }else if(hits.length)scanFeedback('hit','发现潜艇格 · '+hits.map(i=>Sonar.coord(i,after.n)).join('、'));
+  else if(flips.some(i=>after.cells[i]===1))scanFeedback('','已探测 · 未命中');
+  else scanFeedback('',scanIdle);
+}
+function drawIsoAxes(grid,n){
+  const previous=grid.querySelector('.axis-layer');
+  if(previous?.dataset.size===String(n))return;
+  previous?.remove();
+  const axes=document.createElement('div');
+  axes.className='axis-layer';axes.dataset.size=n;axes.setAttribute('aria-hidden','true');
+  function add(axis,i,row,col,edge,dx,dy){
+    const label=document.createElement('span');
+    label.className='axis-label';
+    label.dataset.axis=axis;label.dataset.edge=edge;label.dataset.index=i;
+    label.textContent=axis==='row'?String.fromCharCode(65+i):String(i+1);
+    const style=label.style;
+    style.setProperty('--axis-x',50+(col-row)*50/n+'%');
+    style.setProperty('--axis-y',(row+col+1)*50/n+'%');
+    style.setProperty('--axis-dx',dx<0?'calc(-1 * var(--axis-out-x))':'var(--axis-out-x)');
+    style.setProperty('--axis-dy',dy<0?'calc(-1 * var(--axis-out-y))':'var(--axis-out-y)');
+    axes.append(label);
+  }
+  for(let i=0;i<n;i++){
+    add('row',i,i,-.5,'upper-left',-1,-1);
+    add('row',i,i,n-.5,'lower-right',1,1);
+    add('col',i,-.5,i,'upper-right',1,-1);
+    add('col',i,n-.5,i,'lower-left',-1,1);
+  }
+  grid.append(axes);
+}
+
+function stylizeBoard(grid,cells,n){
+  const old=grid.querySelector('.vessel-layer');
+  if(!isoView){old?.remove();grid.querySelector('.axis-layer')?.remove();return}
+  drawIsoAxes(grid,n);
+  const pos=i=>[500+(i%n-Math.floor(i/n))*500/n,(i%n+Math.floor(i/n)+1)*305/n];
+  for(const b of grid.querySelectorAll('button')){
+    const i=Number(b.dataset.i),v=cells[i],[x,y]=pos(i),fill=b.style.backgroundColor;
+    b.style.setProperty('--iso-x',x/10+'%');b.style.setProperty('--iso-y',y/6.1+'%');
+    b.style.setProperty('--tile-ink',fill||'#31647d');b.toggleAttribute('data-prob',!!fill);
+    if(v===2||v===3)b.innerHTML=v===2?tileArt.hit:tileArt.sunk;
+    else if(!v&&!b.classList.contains('excluded'))b.innerHTML='<span class="cell-readout">'+b.textContent+'</span>';
+  }
+  const seen=new Set(), vessels=[];
+  cells.forEach((v,i)=>{
+    if(v!==3||seen.has(i))return;
+    const group=Sonar.group(cells,n,i,[3]);group.forEach(k=>seen.add(k));
+    if(group.length<2||group.length>5||!(group.every(k=>k%n===i%n)||group.every(k=>Math.floor(k/n)===Math.floor(i/n))))return;
+    for(const k of group)grid.querySelector('[data-i="'+k+'"]').classList.add('with-vessel');
+    const [ax,ay]=pos(group[0]),[bx,by]=pos(group.at(-1));
+    const x=(ax+bx)/2,y=(ay+by)/2,angle=Math.atan2(by-ay,bx-ax)*180/Math.PI;
+    const lx=Math.hypot(bx-ax,by-ay)*.75+350/n,ly=250/n;
+    vessels.push('<g class="vessel" transform="translate('+x+' '+y+') rotate('+angle+') scale('+lx/120+' '+ly/32+')">'+
+      '<ellipse cy="3" rx="65" ry="17" fill="#b4fff0" opacity=".18"/><ellipse cy="1" rx="63" ry="15" fill="none" stroke="#ccfff2" stroke-width="2" stroke-dasharray="4 5" opacity=".77"/>'+
+      '<path d="M42 0L58 -9V9Z" fill="#aebbc3" stroke="#465e6b" stroke-width="1.5"/>'+
+      '<path d="M-54 0Q-48-14-34-14H24Q47-14 52 0 46 14 24 14H-34Q-50 13-54 0Z" fill="url(#hull143)" stroke="#e2f4ef" stroke-width="2"/>'+
+      '<path d="M-35-12Q-24 0-35 12M34-11Q41 0 34 11" fill="none" stroke="#657780" stroke-width="2"/>'+
+      '<rect x="-11" y="-13" width="25" height="16" rx="5" fill="#737e88" stroke="#edf0ef"/>'+
+      '<circle cx="-26" r="4" fill="#234e63"/><circle cx="27" r="4" fill="#234e63"/>'+
+      '<path d="M1-12v-6h8" stroke="#fff" stroke-width="2" fill="none"/><circle cx="10" cy="-18" r="3" fill="#ff785e"/></g>');
+  });
+  const art='<defs><linearGradient id="hull143" x1="0%" x2="0%" y1="0%" y2="100%"><stop stop-color="#edf5f4"/><stop offset=".51" stop-color="#a0b2bc"/><stop offset="1" stop-color="#486775"/></linearGradient></defs>'+vessels.join('');
+  if(old){if(old.innerHTML!==art)old.innerHTML=art}
+  else grid.insertAdjacentHTML('beforeend','<svg aria-hidden="true" class="vessel-layer" viewBox="0 0 1000 610" preserveAspectRatio="none">'+art+'</svg>');
+}
+$('boardView').onclick=()=>{
+  isoView=!isoView;
+  try{localStorage.setItem(visibleBoardKey,isoView?'iso':'square')}catch{}
+  updateViewControl();paint();
+};
+updateViewControl();
+scanFeedback('',scanIdle);
+
 function paint(){
   const {n,cells}=board,{blocked}=Sonar.inspect(board);
   const ranked=(result?.order||[]).map(i=>result.stats[i]), best=ranked[0];
@@ -2086,6 +2294,7 @@ function paint(){
   for(const b of $('modes').children)b.setAttribute('aria-pressed',Number(b.dataset.mode)===+smart);
   const redAim=smart===4&&result?.mixed?.action==='special';
   grid.classList.toggle('redAim',redAim);
+  stylizeBoard(grid,cells,n);
   document.querySelector('.legend').classList.toggle('redAimLegend',redAim);
   renderCoins();
   $('rank').replaceChildren();
@@ -2157,7 +2366,7 @@ function compute(samples=16000){
 for(let z=1;z<=11;z++)$('zone').add(new Option('第 '+z+(z===11?'+':'')+' 海域',z));
 $('zone').onchange=e=>enterZone(+e.target.value,false);
 $('next').onclick=()=>enterZone(Math.min(11,board.zone+1),true);
-$('undo').onclick=()=>{if(stack.length){board=stack.pop();refresh()}};
+$('undo').onclick=()=>{if(stack.length){board=stack.pop();scanFeedback('','已撤销上次操作');refresh()}};
 $('reset').onclick=()=>{change({...board,cells:board.cells.map(()=>0)});toast('棋盘已重置，可撤销')};
 for(const b of $('modes').children)b.onclick=()=>{smart=Number(b.dataset.mode);syncInputs();save();compute()};
 $('help').onclick=()=>$('guide').showModal();
