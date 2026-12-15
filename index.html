@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>声呐巡逻 · 辅助计算器 V1.5.1</title>
+<title>声呐巡逻 · 辅助计算器 V1.5.2</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--mint:#56e8c2;--muted:#96adbf;--line:#233e53;--panel:#102335;--yellow:#ffda74;--orange:#ffa56b}
 body{margin:0;background:radial-gradient(ellipse at 30% 18%,#0c283b,transparent 64%),#081521;color:#e7f3ff;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;min-height:100vh}
@@ -407,11 +407,34 @@ aside{grid-template-rows:auto 1fr}
 }
 .brand h1{white-space:nowrap}
 @media(max-width:480px){.brand .version-badge{padding:3px 6px;font-size:11px}}
+.shot-panel{
+ margin:14px 0 0;padding:11px 12px;border:1px solid #2c5267;border-radius:12px;background:#0d2637;
+ color:#eaf7ff;font-variant-numeric:tabular-nums;
+}
+.shot-panel>.row{flex-wrap:wrap;gap:5px 10px}
+.shot-panel h3{font-size:14px}
+.shot-panel h3 span{font-size:11px;font-weight:500;color:#9abacc;margin-left:6px}
+.shot-panel label{display:flex;align-items:center;gap:5px;color:#abd1df;font-size:12px}
+.shot-panel label input{width:15px;height:15px;margin:0;accent-color:#71e6ce}
+.shot-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 6px}
+.shot-metric{padding:6px 5px;text-align:center;border:1px solid #2a4c5f;border-radius:8px;background:#153247}
+.shot-metric span{display:block;font-size:11px;color:#b6d1df}
+.shot-metric strong{display:block;font-size:clamp(16px,3.7vw,23px);line-height:1.25;font-weight:750}
+#shotsMiss{color:#ffbd91}
+#shotsRate{color:#83f0d9}
+#shotsType,.shot-panel details{font-size:11px;color:#a9c8d7}
+.shot-panel details{margin-top:6px;border-top:1px solid #2a4c5f;padding-top:5px}
+.shot-panel summary{cursor:pointer}
+.shot-panel details p{margin:4px 0}
+#shotsClear{padding:4px 9px;margin-top:3px;min-height:28px}
+#shotsConfirm button{margin-left:5px}
+@media(max-width:420px){.shot-panel{padding:8px}.shot-metrics{gap:4px}}
+
 </style>
 </head>
 <body>
 <header><div class="wrap top">
-  <div class="brand"><svg viewBox="0 0 44 44" width="42" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="22" cy="22" r="19"/><circle cx="22" cy="22" r="12" opacity=".62"/><path d="M22 22L36 8M22 3v4m0 30v4M3 22h4m30 0h4"/><path fill="currentColor" opacity=".35" d="M22 22V4Q31 4 35 9Z"/></g><circle cx="22" cy="22" r="3.6" fill="currentColor"/><circle cx="13" cy="15" r="2" fill="currentColor"/></svg><h1>声呐巡逻</h1><span class="version-badge" aria-label="版本 V1.5.1" title="V1.5.1 候选版">V1.5.1</span><span>辅助计算器</span></div>
+  <div class="brand"><svg viewBox="0 0 44 44" width="42" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="22" cy="22" r="19"/><circle cx="22" cy="22" r="12" opacity=".62"/><path d="M22 22L36 8M22 3v4m0 30v4M3 22h4m30 0h4"/><path fill="currentColor" opacity=".35" d="M22 22V4Q31 4 35 9Z"/></g><circle cx="22" cy="22" r="3.6" fill="currentColor"/><circle cx="13" cy="15" r="2" fill="currentColor"/></svg><h1>声呐巡逻</h1><span class="version-badge" aria-label="版本 V1.5.2" title="V1.5.2">V1.5.2</span><span>辅助计算器</span></div>
   <div class="actions"><small id="offline"><i></i>本地运行</small><button id="help" class="accent" data-icon="help">使用说明</button></div>
 </div></header>
 <main class="wrap">
@@ -426,6 +449,22 @@ aside{grid-template-rows:auto 1fr}
   <div class="legend"><div class="row"><span>低</span><b></b>高</div><span><i class="swatch"></i>推荐位置</span><span><i class="slash"></i>已排除</span></div>
   <div class="tools" id="tools" aria-label="标记方式"></div>
   <div id="tip"></div>
+<section class="shot-panel" aria-labelledby="shotsHeading">
+  <div class="row"><h3 id="shotsHeading">投弹统计<span>累计 · 跨海域</span></h3>
+  <label><input id="shotsRecording" type="checkbox" checked>统计新投弹</label></div>
+  <div class="shot-metrics" role="status" aria-live="polite" aria-atomic="true">
+    <div class="shot-metric"><span>总投弹</span><strong id="shotsAll">0</strong></div>
+    <div class="shot-metric"><span>空炸次数</span><strong id="shotsMiss">0</strong></div>
+    <div class="shot-metric"><span>总命中率</span><strong id="shotsRate">—</strong></div>
+  </div>
+  <p id="shotsType"></p>
+  <details><summary>统计口径与清空</summary>
+    <p>总命中率＝命中的炸弹数 ÷ 已统计的炸弹数。普通弹按一格一发；特殊弹按整次「完成」计一发，至少命中一格才可提交，散落的空格不算额外空炸。</p>
+    <p>补录旧战绩前，关掉「统计新投弹」。旧版本没有逐发记录，不会回算。自动排除的格不计入；「重置」棋盘不清累计。</p>
+    <button type="button" id="shotsClear">清空投弹统计</button>
+  </details>
+</section>
+
 </section>
 <aside>
   <section class="panel rec">
@@ -486,7 +525,7 @@ aside{grid-template-rows:auto 1fr}
   </form>
 </dialog>
 <dialog id="guide">
-  <div class="row"><h2>使用说明 · V1.5.1</h2><button class="bare close" data-icon="close" aria-label="关闭"></button></div>
+  <div class="row"><h2>使用说明 · V1.5.2</h2><button class="bare close" data-icon="close" aria-label="关闭"></button></div>
   <p>默认推荐「深度推演」，目标是减少通关所需的普通炸弹。「全局规划」以预计声呐币收益为目标，综合比较普通弹、特殊弹和停手，并计入清区、里程碑和余弹兑换。新版会记住上次手动选择的策略。</p>
   <h3>01　选择海域</h3><p>默认斜视：最上方是 A1，向右下列号变大，向左下行号变大。切回方格不会改变坐标、库存或标记。沿外边的字母和数字定位。蓝色格可继续探索，深色斜纹格已排除，带叉的深蓝格是打空。暖色碎片表示命中，整条银色潜艇表示已击沉。</p><p>从棋盘左上角选择海域。对照游戏核对潜艇总数，点击「配置」可改尺寸、数量和斜角规则。字母表示行，数字表示列。切换海域或重置后可撤销。</p>
   <h3>02　记录游戏结果</h3><p>先选择标记工具，再点棋盘。最后一格命中时，改用「击沉」点该格，系统会连同相邻命中格一起标记。也可逐格补齐。周围斜纹格自动排除。用「清除」或 Ctrl+Z 纠正错误。</p>
@@ -495,9 +534,14 @@ aside{grid-template-rows:auto 1fr}
 <p>所有布局都需要同样多的命中，因此用剩余点空次数比较路径。先点必中的格子。再按未命中、命中和已击沉等反馈分组，逐步比较各分支的平均消耗。3×3 和 4×4 默认海域可以完整求解。更大的棋盘会限制展开深度和候选数量，显示的是估计值。每次标记后重算。</p>
 <p>前三名始终是当前一步的备选，只点一个再更新棋盘。热力图显示命中概率，推荐排序还会考虑后续消耗，因此最高概率格未必排第一。推演结果受模型和采样误差影响，不能保证节省炸弹。</p>
   <h3>04　全局规划 · 开发中</h3><p>先录棋盘，再填写两种炸弹的库存。特殊弹用专用按钮整次录入，普通弹直接标记。自动扣弹只在全局规划模式生效。编号海域自动推算击沉进度，点进度条可查看奖励和校准。建议继续时点亮当前推荐格，建议停手时取消高亮。每次反馈后重新计算，分界只适用于当前棋盘。预计收益只算从现在开始能获得的币，可计入跨海域里程碑，持平时保留炸弹。详见面板下方计算说明。</p>
+  <h3>05　投弹统计</h3><p>棋盘工具下方显示累计投弹、空炸和实际命中率，两种模式共用，跨海域保留。这里的命中率不等于棋盘推荐命中概率。补录旧战绩时可关闭「统计新投弹」；已确认的特殊弹按整次计一发，自动排除不计入。撤销会同时恢复统计。</p>
   <h3>概率怎么计算</h3><p>假设合法布局等可能。小规模局面精确枚举，复杂局面使用加权随机采样。采样格显示约数，＜1% 和 ＞99% 不代表绝对不可能或必然。游戏实际布局分布未知。已知空格、自动排除格和已探索格不会被推荐。</p>
   <p>按 1 标记未命中，2 标记命中，3 标记击沉，4 清除标记。关卡预设参考 <a href="https://boombeach.fandom.com/wiki/Sonar_Ops" target="_blank" rel="noreferrer">社区资料</a>，基本规则参考 <a href="https://supercell.com/en/games/boombeach/blog/blog/new-event-sonar-ops/" target="_blank" rel="noreferrer">官方说明</a>。</p>
 </dialog>
+<dialog id="shotsConfirm"><form method="dialog">
+  <h2>清空投弹统计？</h2><p>只清空累计投弹记录，不改变棋盘、库存或活动里程碑。清空后可以撤销。</p>
+  <div class="buttons"><button value="cancel" autofocus>取消</button><button class="accent" value="confirm">确认清空</button></div>
+</form></dialog>
 <div id="notice" role="status"></div>
 <script>// 0 unknown, 1 water, 2 hit on an unsunk boat, 3 sunk.
 function createSonar() {
@@ -1883,7 +1927,7 @@ const icon=k=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d=
 document.querySelectorAll('[data-icon]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.icon)));
 document.querySelectorAll('.close').forEach(e=>e.onclick=()=>e.closest('dialog').close());
 const names=['未探索','未命中','命中','已击沉'], symbols=['erase','miss','hit','sunk'];
-const key='sonar-local-v15-coins';
+const key='sonar-local-v152-coins';
 let board=Sonar.preset(1), smart=3, tool=1, result=null, stack=[], saved=true, worker, timer, toastTimer;
 function valid(b){
   return b && Number.isInteger(b.zone)&&b.zone>=1&&b.zone<=11&&Number.isInteger(b.n)&&b.n>=3&&b.n<=10&&
@@ -1892,11 +1936,73 @@ function valid(b){
 }
 try{
   const currentSave=localStorage.getItem(key);
+  const previous151=localStorage.getItem('sonar-local-v15-coins');
   const previous143=localStorage.getItem('sonar-local-v143-coins');
   const previous142=localStorage.getItem('sonar-local-v142-coins');
-  const data=JSON.parse(currentSave??previous143??previous142??localStorage.getItem('sonar-local-v141-coins')??localStorage.getItem('sonar-local-v14-coins')??localStorage.getItem("sonar-local-v132-coins")??localStorage.getItem('sonar-local-v131-coins')??localStorage.getItem('sonar-local-v13-coins'));
-  if(valid(data?.board)){board=data.board;smart=(currentSave||previous143||previous142)&&data.smart===4?4:3}
+  const data=JSON.parse(currentSave??previous151??previous143??previous142??localStorage.getItem('sonar-local-v141-coins')??localStorage.getItem('sonar-local-v14-coins')??localStorage.getItem("sonar-local-v132-coins")??localStorage.getItem('sonar-local-v131-coins')??localStorage.getItem('sonar-local-v13-coins'));
+  if(valid(data?.board)){board=data.board;smart=(currentSave||previous151||previous143||previous142)&&data.smart===4?4:3}
 }catch{saved=false}
+/* A bomb ledger follows manually recorded outcomes, not probability or tile colors. */
+function emptyShots(recording=true){
+  return {recording,prior:{hit:0,miss:0,special:0},ordinary:{},special:0};
+}
+function readShots(raw,n,cells){
+  const s=emptyShots(raw?.recording!==false);
+  const count=v=>Number.isSafeInteger(v)&&v>=0&&v<=1000000000?v:0;
+  for(const k of Object.keys(s.prior))s.prior[k]=count(raw?.prior?.[k]);
+  s.special=count(raw?.special);
+  for(const [k,value] of Object.entries(raw?.ordinary??{})){
+    const i=Number(k);
+    if(Number.isInteger(i)&&i>=0&&i<n*n&&String(i)===k&&cells[i]&&[1,2].includes(value)){
+      s.ordinary[k]=cells[i]===1?1:2;
+    }
+  }
+  return s;
+}
+function areaShots(s){
+  let hit=0,miss=0;
+  for(const outcome of Object.values(s.ordinary))if(outcome===1)miss++;else hit++;
+  return {hit,miss,special:s.special};
+}
+function totalShots(s){
+  const a=areaShots(s),p=s.prior;
+  return {hit:p.hit+a.hit,miss:p.miss+a.miss,special:p.special+a.special};
+}
+function carryShots(s){
+  return {...emptyShots(s.recording),prior:totalShots(s)};
+}
+function normalShot(before,i,v){
+  const s=before.shots;
+  const owned=Object.hasOwn(s.ordinary,i);
+  if(!owned&&(!s.recording||!v||before.cells[i]||Sonar.inspect(before).blocked.has(i)))return s;
+  const ordinary={...s.ordinary};
+  if(v)ordinary[i]=v===1?1:2;else delete ordinary[i];
+  return {...s,ordinary};
+}
+function renderShots(){
+  const s=board.shots,{hit,miss,special}=totalShots(s),normal=hit+miss,all=normal+special;
+  const rate=(j,k)=>k?((100*j/k).toFixed(1).replace(/\.0$/,'')+'%'):'—';
+  $('shotsAll').textContent=String(all);
+  $('shotsMiss').textContent=String(miss);
+  $('shotsRate').textContent=rate(hit+special,all);
+  $('shotsType').textContent='普通弹 '+normal+' 发 · 命中率 '+rate(hit,normal)+'　｜　特殊弹 '+special+' 发';
+  $('shotsRecording').checked=s.recording;
+  $('shotsClear').disabled=all===0;
+}
+function bindShots(){
+  $('shotsRecording').onchange=e=>{
+    board={...board,shots:{...board.shots,recording:e.target.checked}};
+    renderShots();save();
+  };
+  $('shotsClear').onclick=()=>{const d=$('shotsConfirm');d.returnValue='';d.showModal()};
+  $('shotsConfirm').addEventListener('close',()=>{
+    if($('shotsConfirm').returnValue!=='confirm')return;
+    change({...board,shots:emptyShots(board.shots.recording)});
+    toast('统计已清空，可撤销');
+  });
+}
+
+board.shots=readShots(board.shots,board.n,board.cells);
 const milestones=Object.entries(CoinEngine.schedule);
 const giftText=([coins,extra])=>extra?extra+' 枚炸弹':coins+' 币';
 const validAmount=(x,max=9999)=>Number.isInteger(x)&&x>=0&&x<=max;
@@ -1965,7 +2071,7 @@ function enterZone(z,advance){
   const x={...Sonar.preset(z),diag:board.diag};
   const left=Sonar.inspect(board).left.reduce((a,n)=>a+Math.max(0,n),0);
   const carry=advance?Math.min(80,board.bank.k+left):null;
-  change({...x,bank:makeBank(x,board.bank,carry)});
+  change({...x,bank:makeBank(x,board.bank,carry),shots:carryShots(board.shots)});
   $('ledger').open=false;
   if(!advance||left)toast('已按海域推算进度，请核对库存和进度');
 }
@@ -2063,7 +2169,7 @@ function startVolley(){
   const blocked=Sonar.inspect(board).blocked;
   const limit=Math.min(6,board.cells.filter((v,i)=>!v&&!blocked.has(i)).length);
   volley={base:board,tool,marks:new Map(),blocked,limit,disabled:[]};
-  for(const el of document.querySelectorAll('#modes button,#cash input,#calibrate,#zone,#next,#config,#reset,#undo')){
+  for(const el of document.querySelectorAll('#modes button,#cash input,#calibrate,#zone,#next,#config,#reset,#undo,#shotsRecording,#shotsClear')){
     if(!el.disabled){el.disabled=true;volley.disabled.push(el)}
   }
   $('ledger').open=false;
@@ -2112,7 +2218,8 @@ function endVolley(commit){
   if(!commit){refresh();return}
   const bank=nextBank(cells,-1);
   if(bank.auto)bank.red--;
-  change({...board,cells,bank});
+  const shots=board.shots.recording?{...board.shots,special:board.shots.special+1}:board.shots;
+  change({...board,cells,bank,shots});
 }
 $('cancelRed').onclick=()=>endVolley(false);
 $('commitRed').onclick=()=>endVolley(true);
@@ -2138,7 +2245,7 @@ function mark(i){
   const cells=board.cells.slice();
   if(tool===3) for(const j of Sonar.group(cells,board.n,i,[2,3])) cells[j]=3;
   else cells[i]=tool;
-  change({...board,cells,bank:nextBank(cells,i)});
+  change({...board,cells,bank:nextBank(cells,i),shots:normalShot(board,i,cells[i])});
 }
 function selectTool(v){
   tool=v;
@@ -2333,7 +2440,7 @@ function ship(length){
   return '<svg viewBox="0 0 100 32" aria-hidden="true"><g fill="currentColor"><rect x="5" y="12" width="'+w+'" height="14" rx="7"/><path d="M22 13l3-7h12l3 7M31 7V2h-5v2h3v3M'+(w+2)+' 18l10-7v16Z"/></g><g fill="#102637">'+[15,21,27].map(x=>'<circle cx="'+x+'" cy="18" r="1.5"/>').join('')+'</g></svg>';
 }
 function refresh(){
-  syncInputs();
+  syncInputs();renderShots();
   $('zone').value=board.zone;$('dim').textContent=board.n+' × '+board.n;
   $('undo').disabled=!stack.length;
   const {left}=Sonar.inspect(board),sum=left.reduce((s,v)=>s+Math.max(v,0),0);
@@ -2353,13 +2460,14 @@ function compute(samples=16000){
   clearTimeout(timer);worker?.terminate();result=null;paint();
   timer=setTimeout(()=>{
     const options={samples,mode:smart};
-    const fallback=()=>{result=calculate(board,options);paint()};
+    const {shots:unusedShots,...strategyBoard}=board;
+    const fallback=()=>{result=calculate(strategyBoard,options);paint()};
     try {
       if(!url)return fallback();
       const task=worker=new Worker(url);
       task.onmessage=e=>{if(worker===task){result=e.data;paint()}task.terminate()};
       task.onerror=()=>{if(worker===task)fallback();task.terminate()};
-      task.postMessage({board,options});
+      task.postMessage({board:strategyBoard,options});
     }catch{fallback()}
   },smart===4?125:45);
 }
@@ -2367,7 +2475,7 @@ for(let z=1;z<=11;z++)$('zone').add(new Option('第 '+z+(z===11?'+':'')+' 海域
 $('zone').onchange=e=>enterZone(+e.target.value,false);
 $('next').onclick=()=>enterZone(Math.min(11,board.zone+1),true);
 $('undo').onclick=()=>{if(stack.length){board=stack.pop();scanFeedback('','已撤销上次操作');refresh()}};
-$('reset').onclick=()=>{change({...board,cells:board.cells.map(()=>0)});toast('棋盘已重置，可撤销')};
+$('reset').onclick=()=>{change({...board,cells:board.cells.map(()=>0),shots:carryShots(board.shots)});toast('棋盘已重置，可撤销')};
 for(const b of $('modes').children)b.onclick=()=>{smart=Number(b.dataset.mode);syncInputs();save();compute()};
 $('help').onclick=()=>$('guide').showModal();
 for(let n=3;n<=10;n++)$('side').add(new Option(n+' × '+n,n));
@@ -2387,7 +2495,7 @@ $('cfg').onsubmit=e=>{
     $('warning').textContent='请检查潜艇长度和总格数，至少需要一艘潜艇。';return;
   }
   $('settings').close();
-  change({...board,n,fleet,diag:$('diag').checked,cells:n===board.n?board.cells:Array(n*n).fill(0)});
+  change({...board,n,fleet,diag:$('diag').checked,cells:n===board.n?board.cells:Array(n*n).fill(0),shots:n===board.n?board.shots:carryShots(board.shots)});
 };
 document.addEventListener('keydown',e=>{
   if(volley&&e.key==='Escape'&&!document.querySelector('dialog[open]')){endVolley(false);return}
@@ -2395,7 +2503,7 @@ document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click()}
   else if(!e.ctrlKey&&!e.metaKey&&/^[1-4]$/.test(e.key))selectTool(+e.key%4);
 });
-selectTool(tool);refresh();
+bindShots();selectTool(tool);refresh();
 </script>
 </body>
 </html>
