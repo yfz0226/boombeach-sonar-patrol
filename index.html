@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>声呐巡逻 · 辅助计算器 V1.5</title>
+<title>声呐巡逻 · 辅助计算器 V1.5.1</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--mint:#56e8c2;--muted:#96adbf;--line:#233e53;--panel:#102335;--yellow:#ffda74;--orange:#ffa56b}
 body{margin:0;background:radial-gradient(ellipse at 30% 18%,#0c283b,transparent 64%),#081521;color:#e7f3ff;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;min-height:100vh}
@@ -411,7 +411,7 @@ aside{grid-template-rows:auto 1fr}
 </head>
 <body>
 <header><div class="wrap top">
-  <div class="brand"><svg viewBox="0 0 44 44" width="42" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="22" cy="22" r="19"/><circle cx="22" cy="22" r="12" opacity=".62"/><path d="M22 22L36 8M22 3v4m0 30v4M3 22h4m30 0h4"/><path fill="currentColor" opacity=".35" d="M22 22V4Q31 4 35 9Z"/></g><circle cx="22" cy="22" r="3.6" fill="currentColor"/><circle cx="13" cy="15" r="2" fill="currentColor"/></svg><h1>声呐巡逻</h1><span class="version-badge" aria-label="版本 V1.5" title="V1.5 候选版">V1.5</span><span>辅助计算器</span></div>
+  <div class="brand"><svg viewBox="0 0 44 44" width="42" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="22" cy="22" r="19"/><circle cx="22" cy="22" r="12" opacity=".62"/><path d="M22 22L36 8M22 3v4m0 30v4M3 22h4m30 0h4"/><path fill="currentColor" opacity=".35" d="M22 22V4Q31 4 35 9Z"/></g><circle cx="22" cy="22" r="3.6" fill="currentColor"/><circle cx="13" cy="15" r="2" fill="currentColor"/></svg><h1>声呐巡逻</h1><span class="version-badge" aria-label="版本 V1.5.1" title="V1.5.1 候选版">V1.5.1</span><span>辅助计算器</span></div>
   <div class="actions"><small id="offline"><i></i>本地运行</small><button id="help" class="accent" data-icon="help">使用说明</button></div>
 </div></header>
 <main class="wrap">
@@ -429,8 +429,8 @@ aside{grid-template-rows:auto 1fr}
 </section>
 <aside>
   <section class="panel rec">
-    <div class="row"><h2 data-icon="aim">下一步推荐</h2><div id="modes" aria-label="推荐策略"><button data-mode="3">深度推演<span>主推</span></button><button data-mode="4">留弹换币<span>开发中</span></button></div></div>
-    <section id="cash" aria-label="留弹换币" hidden>
+    <div class="row"><h2 data-icon="aim">下一步推荐</h2><div id="modes" aria-label="推荐策略"><button data-mode="3">深度推演<span>主推</span></button><button data-mode="4">全局规划<span>开发中</span></button></div></div>
+    <section id="cash" aria-label="全局规划" hidden>
   <div class="wallet">
     <label>剩余普通炸弹<input id="stock" type="number" min="0" max="9999" step="1" inputmode="numeric" placeholder="填枚数"></label>
 
@@ -486,15 +486,15 @@ aside{grid-template-rows:auto 1fr}
   </form>
 </dialog>
 <dialog id="guide">
-  <div class="row"><h2>使用说明 · V1.5</h2><button class="bare close" data-icon="close" aria-label="关闭"></button></div>
-  <p>默认推荐「深度推演」，目标是减少通关所需的普通炸弹。「留弹换币」仍在开发中，可手动切换体验。新版会记住上次手动选择的策略。</p>
+  <div class="row"><h2>使用说明 · V1.5.1</h2><button class="bare close" data-icon="close" aria-label="关闭"></button></div>
+  <p>默认推荐「深度推演」，目标是减少通关所需的普通炸弹。「全局规划」以预计声呐币收益为目标，综合比较普通弹、特殊弹和停手，并计入清区、里程碑和余弹兑换。新版会记住上次手动选择的策略。</p>
   <h3>01　选择海域</h3><p>默认斜视：最上方是 A1，向右下列号变大，向左下行号变大。切回方格不会改变坐标、库存或标记。沿外边的字母和数字定位。蓝色格可继续探索，深色斜纹格已排除，带叉的深蓝格是打空。暖色碎片表示命中，整条银色潜艇表示已击沉。</p><p>从棋盘左上角选择海域。对照游戏核对潜艇总数，点击「配置」可改尺寸、数量和斜角规则。字母表示行，数字表示列。切换海域或重置后可撤销。</p>
   <h3>02　记录游戏结果</h3><p>先选择标记工具，再点棋盘。最后一格命中时，改用「击沉」点该格，系统会连同相邻命中格一起标记。也可逐格补齐。周围斜纹格自动排除。用「清除」或 Ctrl+Z 纠正错误。</p>
   <h3>03　深度推演 · 主推</h3>
 <p>深度推演以减少通关消耗为目标，不计炸弹库存和兑换收益。布局较多时先选命中概率最高的格子。能够列出全部布局时，再根据数量决定是否比较多条后续路径。最多保留 2,048 种布局，边长不超过 6 时为 12,000 种。</p>
 <p>所有布局都需要同样多的命中，因此用剩余点空次数比较路径。先点必中的格子。再按未命中、命中和已击沉等反馈分组，逐步比较各分支的平均消耗。3×3 和 4×4 默认海域可以完整求解。更大的棋盘会限制展开深度和候选数量，显示的是估计值。每次标记后重算。</p>
 <p>前三名始终是当前一步的备选，只点一个再更新棋盘。热力图显示命中概率，推荐排序还会考虑后续消耗，因此最高概率格未必排第一。推演结果受模型和采样误差影响，不能保证节省炸弹。</p>
-  <h3>04　留弹换币 · 开发中</h3><p>先录棋盘，再填写两种炸弹的库存。特殊弹用专用按钮整次录入，普通弹直接标记。自动扣弹只在留弹换币模式生效。编号海域自动推算击沉进度，点进度条可查看奖励和校准。建议继续时点亮当前推荐格，建议停手时取消高亮。每次反馈后重新计算，分界只适用于当前棋盘。预计收益只算从现在开始能获得的币，可计入跨海域里程碑，持平时保留炸弹。详见面板下方计算说明。</p>
+  <h3>04　全局规划 · 开发中</h3><p>先录棋盘，再填写两种炸弹的库存。特殊弹用专用按钮整次录入，普通弹直接标记。自动扣弹只在全局规划模式生效。编号海域自动推算击沉进度，点进度条可查看奖励和校准。建议继续时点亮当前推荐格，建议停手时取消高亮。每次反馈后重新计算，分界只适用于当前棋盘。预计收益只算从现在开始能获得的币，可计入跨海域里程碑，持平时保留炸弹。详见面板下方计算说明。</p>
   <h3>概率怎么计算</h3><p>假设合法布局等可能。小规模局面精确枚举，复杂局面使用加权随机采样。采样格显示约数，＜1% 和 ＞99% 不代表绝对不可能或必然。游戏实际布局分布未知。已知空格、自动排除格和已探索格不会被推荐。</p>
   <p>按 1 标记未命中，2 标记命中，3 标记击沉，4 清除标记。关卡预设参考 <a href="https://boombeach.fandom.com/wiki/Sonar_Ops" target="_blank" rel="noreferrer">社区资料</a>，基本规则参考 <a href="https://supercell.com/en/games/boombeach/blog/blog/new-event-sonar-ops/" target="_blank" rel="noreferrer">官方说明</a>。</p>
 </dialog>
